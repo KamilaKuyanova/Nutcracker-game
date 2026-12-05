@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Кнопки меню</title>
+<link rel="stylesheet" href="/src/styles/ornate-button.css" />
+<style>
+  @font-face { font-family: 'Kurale'; src: url('/assets/fonts/kurale-cyrillic.woff2') format('woff2'); unicode-range: U+0400-04FF; }
+  @font-face { font-family: 'Kurale'; src: url('/assets/fonts/kurale-latin.woff2') format('woff2'); }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #6a1218, #2a0508 70%, #120203); }
+  nav { display: flex; flex-direction: column; gap: 22px; width: 380px; }
+</style>
+</head>
+<body>
+<nav>
+  <button class="ornate is-active">Начать приключение</button>
+  <button class="ornate">Как играть</button>
+  <button class="ornate">Настройки</button>
+  <button class="ornate">Авторы</button>
+</nav>
+</body>
+</html>

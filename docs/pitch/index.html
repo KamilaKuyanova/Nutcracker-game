@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Снежная ночь — питч</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: праздничная афиша, торжественно и коротко — питч на минуту
+   IDEA: рождественская открытка-спектакль: занавес, потом бордовые листы с золотой гравировкой
+   PICTURE: настоящие 3D-модели героев из игры, живые, среди блестящих ёлочных шаров
+   COLOUR and TYPE: бордо, золото, сливочный, ёлочный зелёный и розовый в линейных иконках; Playfair Display + Montserrat
+   LAYOUT: сцена 16:9 вписана в экран; слева заголовок, справа картинка или 3D-герой, рамка с розетками в углах */
+:root{--wine:#6c0c22;--deep:#3d0512;--gold:#ebc57c;--gold2:#fff0c6;--cream:#f8e6c2;--body:#ecd6c4;--green:#1f6f60;--pink:#f2a8a2;--serif:'Playfair Display',Georgia,serif;--sans:Montserrat,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--sans);color:var(--body);cursor:pointer;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k,.5));overflow:hidden;background:var(--deep);perspective:2400px}
+.layer{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+#gl{z-index:5}
+
+.slide{position:absolute;inset:0;z-index:2;background:var(--wine);opacity:0;visibility:hidden;transform:translateX(160px) rotateY(-16deg) translateZ(-300px);transition:opacity .8s,transform 1.1s cubic-bezier(.2,.8,.2,1),visibility 0s 1.1s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .8s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.slide.off{transform:translateX(-160px) rotateY(16deg) translateZ(-300px)}
+.a{opacity:0}
+.on .a,.off .a{animation:var(--an,up) var(--t,.9s) var(--d,0s) cubic-bezier(.2,.8,.2,1) both}
+.frame{position:absolute;inset:0;width:1920px;height:1080px}
+.ico{position:absolute;width:130px;height:130px;animation:bob 5s ease-in-out infinite}
+.ico svg{width:100%;height:100%}
+
+.gold{background:linear-gradient(180deg,#fff4cf 0%,#f0c977 38%,#b98431 62%,#f7dc98 80%,#c8923a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sheen{background:linear-gradient(100deg,#c8923a 15%,#fff4cf 32%,#ebc57c 48%,#b98431 70%,#f7dc98 88%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+.pad{position:absolute;left:190px;top:170px;width:1540px}
+.over{font:500 24px/1.2 var(--sans);color:var(--gold)}
+h2{font:600 76px/1.05 var(--serif);text-transform:uppercase;color:var(--cream);margin-top:10px;text-wrap:balance}
+.txt{font:300 29px/1.55 var(--sans);color:var(--body)}
+.txt b{font-weight:600;color:var(--cream)}
+
+/* обложка */
+#cover{background:radial-gradient(ellipse 60% 70% at 38% 50%,#a3182b 0%,#6b0a1a 45%,#2c030b 100%)}
+.bokeh span{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,196,120,.55),rgba(255,160,90,0) 68%);animation:float 12s ease-in-out infinite alternate}
+.fore{position:absolute;z-index:6;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a6a 0%,#b3142a 35%,#4d0410 80%);filter:blur(var(--b,10px));opacity:.9;pointer-events:none;transition:opacity .8s}
+body:not([data-s=cover]) .fore{opacity:0}
+.ttl{position:absolute;left:1110px;top:300px;width:740px;text-align:center}
+.ttl h1{font:700 96px/1 var(--serif);text-transform:uppercase;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.ttl .sub{font:600 46px/1.15 var(--serif);text-transform:uppercase;margin-top:12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.ttl .line{width:420px;height:2px;margin:34px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.ttl .tag{font:500 26px/1.4 var(--sans);color:var(--gold2);letter-spacing:.12em;text-transform:uppercase}
+
+/* ресурсы */
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 56px;margin-top:46px}
+.res h3{font:600 36px/1.1 var(--serif);color:var(--gold);text-transform:uppercase;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(235,197,124,.45)}
+.res p{font:400 23px/1.5 var(--sans)}
+.res b{color:var(--cream);font-weight:600}
+
+/* об игре */
+.pedestal{position:absolute;left:190px;top:860px;width:380px;height:90px;border-radius:50%;background:radial-gradient(ellipse,#f6d690 0%,#b98431 45%,rgba(120,60,20,0) 72%);opacity:.75}
+.about{position:absolute;left:720px;top:190px;width:1010px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.fact{border:1.5px solid rgba(235,197,124,.6);border-radius:20px;padding:24px 26px;background:rgba(0,0,0,.12)}
+.fact h3{font:600 30px/1.1 var(--serif);color:var(--gold);margin-bottom:8px}
+.fact p{font:400 22px/1.45 var(--sans)}
+
+/* геймплей и бой */
+.photo{position:absolute;border-radius:26px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.photo img{width:100%;height:100%;object-fit:cover;animation:kb 14s ease-out infinite alternate}
+.keys{margin-top:36px;display:grid;gap:20px}
+.k{display:flex;gap:22px;align-items:center}
+.k i{flex:none;width:74px;height:74px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 32px/1 var(--serif);font-style:normal;color:var(--gold)}
+.k h3{font:600 32px/1.1 var(--serif);color:var(--cream)}
+.k p{font:400 22px/1.35 var(--sans)}
+.phases{display:flex;gap:28px;margin-top:40px}
+.ph{flex:1;border-top:2px solid var(--gold);padding-top:18px}
+.ph b{display:block;font:700 64px/1 var(--serif);font-variant-numeric:lining-nums}
+.ph p{font:500 26px/1.3 var(--sans);color:var(--cream);margin-top:8px}
+
+/* критерии */
+.crit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:40px}
+.crit h3{font:600 34px/1.1 var(--serif);text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.crit li{list-style:none;display:flex;gap:14px;font:400 22px/1.4 var(--sans);margin-top:12px}
+.crit li::before{content:'';flex:none;width:26px;height:26px;margin-top:2px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%236c0c22' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+/* финал */
+#finale{background:radial-gradient(ellipse 55% 70% at 70% 55%,#9c1528 0%,#6b0a1a 50%,#2c030b 100%)}
+.fin{position:absolute;left:200px;top:300px;width:860px}
+.fin h1{font:700 150px/1 var(--serif);text-transform:uppercase}
+.fin .txt{margin:26px 0 40px}
+.link{display:inline-block;padding:20px 38px;border:2px solid var(--gold);border-radius:60px;font:600 30px/1 var(--sans);color:var(--gold2)}
+
+/* занавес только для открытия */
+.drape{position:absolute;top:0;width:990px;height:1080px;z-index:20;transition:transform 2.6s cubic-bezier(.66,0,.24,1);background:repeating-linear-gradient(90deg,#3a0610 0,#76101f 26px,#b72a3f 48px,#8f1729 66px,#470812 96px)}
+.drape::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 25%,rgba(0,0,0,0) 70%,rgba(0,0,0,.55))}
+.drape::before{content:'';position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,#ebc57c 0 6px,#9c6e26 6px 10px);z-index:1}
+.drape.l{left:-30px;transform-origin:0 0;transform:translateX(-240px) scaleX(.12)}
+.drape.r{right:-30px;transform-origin:100% 0;transform:translateX(240px) scaleX(.12)}
+.closed .drape{transform:none}
+#valance{position:absolute;left:0;top:0;width:1920px;height:170px;z-index:21;transform:translateY(-190px);transition:transform 1.4s 1.6s ease-in}
+.closed #valance{transform:none;transition:none}
+#intro{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;transition:opacity .8s}
+#intro h1{font:700 92px/1 var(--serif);text-transform:uppercase;filter:drop-shadow(0 3px 2px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(0,0,0,.7))}
+#intro button{font:600 30px/1 var(--sans);color:#3a0812;padding:24px 50px;border:0;border-radius:60px;background:linear-gradient(160deg,#fff0c0,#c8913b);box-shadow:0 0 40px rgba(255,210,130,.5);cursor:pointer;animation:pulse 2.4s ease-in-out infinite}
+body:not(.closed) #intro{opacity:0;pointer-events:none}
+
+#ui{position:absolute;left:0;bottom:44px;width:1920px;z-index:26;display:flex;justify-content:center;align-items:center;gap:12px;transition:opacity .6s}
+.closed #ui{opacity:0}
+#dots{display:flex;gap:12px}
+#dots button,#play{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold);background:transparent;cursor:pointer}
+#dots button.on{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+#play{width:auto;height:30px;padding:0 14px;border-radius:15px;margin-left:14px;font:600 15px/1 var(--sans);color:var(--gold2)}
+#bar{position:absolute;left:0;bottom:0;height:4px;width:0;z-index:26;background:linear-gradient(90deg,#b98431,#fff0c6)}
+
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateX(-70deg);transform-origin:50% 0}to{opacity:1;transform:none}}
+@keyframes zoom{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes glow{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:none}}
+@keyframes card{from{opacity:0;transform:perspective(1200px) rotateY(-35deg) translateX(-80px)}to{opacity:1;transform:none}}
+@keyframes sheen{to{background-position:-260% 0}}
+@keyframes bob{50%{transform:translateY(-14px) rotate(4deg)}}
+@keyframes float{to{transform:translate(50px,-70px) scale(1.25)}}
+@keyframes pulse{50%{opacity:.8;transform:scale(1.05)}}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-2%,-1%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body class="closed">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="rosette">
+      <circle r="44" fill="none" stroke="#ebc57c" stroke-width="2"/>
+      <circle r="62" fill="none" stroke="#ebc57c" stroke-width="1.5" stroke-dasharray="2 8"/>
+      <g fill="#f2a8a2" stroke="#ebc57c" stroke-width="1.5">
+        <ellipse rx="7" ry="20" cy="-16"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(45)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(90)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(135)"/>
+        <ellipse rx="7" ry="20" cy="-16" transform="rotate(180)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(225)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(270)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(315)"/>
+      </g>
+      <circle r="6" fill="#ebc57c"/>
+    </g>
+    <g id="frame" fill="none" stroke="#ebc57c">
+      <rect x="28" y="28" width="1864" height="1024" rx="6" stroke-width="2"/>
+      <path d="M150 44H880M1040 44H1770M150 1036H880M1040 1036H1770M44 150V930M1876 150V930" stroke-width="1.2"/>
+      <path d="M960 30l14 14-14 14-14-14zM960 1022l14 14-14 14-14-14z" fill="#ebc57c"/>
+      <path d="M890 44h50M980 44h50M890 1036h50M980 1036h50" stroke-width="3"/>
+      <circle cx="44" cy="540" r="7" fill="#ebc57c"/><circle cx="1876" cy="540" r="7" fill="#ebc57c"/>
+      <use href="#rosette" x="118" y="118"/><use href="#rosette" x="1802" y="118"/><use href="#rosette" x="118" y="962"/><use href="#rosette" x="1802" y="962"/>
+    </g>
+    <symbol id="bow" viewBox="0 0 100 100"><g stroke="#ebc57c" stroke-width="2.5" stroke-linejoin="round"><path d="M50 42C34 20 12 22 14 36s22 14 36 6z" fill="#c8243a"/><path d="M50 42C66 20 88 22 86 36s-22 14-36 6z" fill="#c8243a"/><path d="M46 46 30 86l10-4 6 10 6-44M54 46l16 40-10-4-6 10" fill="#e0475a"/><circle cx="50" cy="43" r="7" fill="#ebc57c"/></g></symbol>
+    <symbol id="holly" viewBox="0 0 100 100"><g stroke="#ebc57c" stroke-width="2.5" stroke-linejoin="round"><path d="M50 52C40 38 22 40 10 30c4 10 0 14 6 20-6 2-8 6-6 10 14-6 28 2 40-8z" fill="#1f6f60"/><path d="M50 52c6-16 22-24 26-40-8 6-12 4-18 8 0-6-4-8-8-8 4 14-6 26 0 40z" fill="#1f6f60"/><circle cx="52" cy="58" r="8" fill="#d62c40"/><circle cx="64" cy="64" r="7" fill="#d62c40"/><circle cx="46" cy="70" r="7" fill="#d62c40"/></g></symbol>
+    <symbol id="cane" viewBox="0 0 100 100"><path d="M36 92V36a18 18 0 0 1 36 0v6" fill="none" stroke="#ebc57c" stroke-width="16" stroke-linecap="round"/><path d="M36 92V36a18 18 0 0 1 36 0v6" fill="none" stroke="#1f6f60" stroke-width="11" stroke-linecap="round"/><path d="M36 92V36a18 18 0 0 1 36 0v6" fill="none" stroke="#f8e6c2" stroke-width="11" stroke-dasharray="7 9"/></symbol>
+    <symbol id="gift" viewBox="0 0 100 100"><g stroke="#ebc57c" stroke-width="2.5" stroke-linejoin="round"><rect x="16" y="40" width="68" height="50" fill="#1f6f60"/><rect x="10" y="30" width="80" height="14" fill="#2d8a78"/><path d="M44 30h12v60H44z" fill="#d62c40"/><path d="M50 30c-10-18-28-14-22-2 4 6 22 2 22 2zM50 30c10-18 28-14 22-2-4 6-22 2-22 2z" fill="#d62c40"/></g></symbol>
+    <symbol id="star" viewBox="0 0 100 100"><path d="M50 6l12 30 32 2-25 20 9 32-28-18-28 18 9-32L6 38l32-2z" fill="#ebc57c" stroke="#fff0c6" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+  <section class="slide" id="cover">
+    <div class="layer bokeh" id="bokeh"></div>
+    <div class="ttl">
+      <h1 class="a sheen" style="--an:glow;--t:1.4s;--d:1.8s">Щелкунчик</h1>
+      <p class="sub gold a" style="--an:glow;--t:1.2s;--d:2.2s">и Мышиный король</p>
+      <div class="line a" style="--d:2.6s"></div>
+      <p class="tag a" style="--d:2.8s">Снежная ночь · 3D-игра в браузере</p>
+    </div>
+  </section>
+
+  <section class="slide" id="resources">
+    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
+    <div class="ico" style="left:1600px;top:150px"><svg><use href="#gift"/></svg></div>
+    <div class="pad">
+      <p class="over a">Слайд 2</p>
+      <h2 class="a" style="--d:.1s;width:1300px">Какие ресурсы были использованы?</h2>
+      <div class="res">
+        <div class="a" style="--an:flip;--d:.35s"><h3>Технологии</h3><p><b>Three.js</b> — 3D в браузере, <b>TypeScript</b> и <b>Vite</b> — код и сборка, <b>Web Audio</b> — синтез звуков</p></div>
+        <div class="a" style="--an:flip;--d:.5s"><h3>Свои 3D-модели</h3><p>Щелкунчик, Мари, Мышиный король, мыши-солдаты, баурсаки и домбра — собраны в коде</p></div>
+        <div class="a" style="--an:flip;--d:.65s"><h3>3D-модели CC-BY</h3><p>Sketchfab: <b>Polygonal Mind</b>, <b>Thunder_Owl</b>, <b>Joshua Eiten</b>, <b>jimbogies</b>, <b>Uğur Yakışık</b>; ключи — MisterM4n, claudia miranda, LEO</p></div>
+        <div class="a" style="--an:flip;--d:.8s"><h3>Окружение</h3><p>Зимний лес — <b>Cenji</b>, Low Poly Winter Nature Pack; дом в лесу — <b>Lowbit Lab</b>, PSX Mountains &amp; Alpine</p></div>
+        <div class="a" style="--an:flip;--d:.95s"><h3>Звук и музыка</h3><p>Удары — <b>Kenney</b>, Impact Sounds (CC0); музыка и звуки — [источник музыки]</p></div>
+        <div class="a" style="--an:flip;--d:1.1s"><h3>Интерфейс и ИИ</h3><p>Шрифт <b>Oranienbaum</b> (OFL), иконки <b>game-icons.net</b> (CC BY 3.0), рамки и меню — <b>Nano Banana</b>, код — с <b>Claude Code</b></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="about">
+    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
+    <div class="pedestal a" style="--d:.2s"></div>
+    <div class="ico" style="left:540px;top:170px;width:110px;height:110px"><svg><use href="#star"/></svg></div>
+    <div class="about">
+      <p class="over a">3D-приключение от третьего лица</p>
+      <h2 class="a" style="--d:.1s">Об игре</h2>
+      <p class="txt a" style="--d:.3s;margin-top:22px">В рождественскую ночь <b>Мышиный король</b> крадёт звезду с ёлки. <b>Щелкунчик</b> идёт за ней из комнаты Мари через зимний лес и коридор замка в тронный зал. Его оружие — <b>снег</b>: из сугробов он строит стены и мосты и замораживает врагов.</p>
+      <div class="facts">
+        <div class="fact a" style="--an:card;--d:.6s"><h3>Цель</h3><p>Победить короля и вернуть звезду</p></div>
+        <div class="fact a" style="--an:card;--d:.8s"><h3>Победа</h3><p>Экран результата: очки, время, найденные секреты</p></div>
+        <div class="fact a" style="--an:card;--d:1s"><h3>Поражение</h3><p>Здоровье на нуле — экран поражения и перезапуск</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="snow">
+    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
+    <div class="ico" style="left:200px;top:860px;width:110px;height:110px"><svg><use href="#cane"/></svg></div>
+    <div class="pad" style="width:760px">
+      <p class="over a">Тема и твист</p>
+      <h2 class="a" style="--d:.1s">Снег — оружие</h2>
+      <div class="keys">
+        <div class="k a" style="--an:card;--d:.4s"><i>F</i><div><h3>Набрать снег</h3><p>из любого сугроба</p></div></div>
+        <div class="k a" style="--an:card;--d:.55s"><i>Q</i><div><h3>Стена и мост</h3><p>укрыться или пройти над водой</p></div></div>
+        <div class="k a" style="--an:card;--d:.7s"><i>❄</i><div><h3>Морозный взмах</h3><p>сковывает всех врагов вокруг</p></div></div>
+        <div class="k a" style="--an:card;--d:.85s"><i>C</i><div><h3>Перекат</h3><p>уйти из-под удара</p></div></div>
+      </div>
+    </div>
+    <div class="photo a" style="left:1000px;top:190px;width:740px;height:700px;--an:zoom;--t:1.2s;--d:.2s"><img src="img/forest.jpg" alt="Снежная стена в зимнем лесу"></div>
+  </section>
+
+  <section class="slide" id="boss">
+    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
+    <div class="ico" style="left:1640px;top:150px;width:110px;height:110px"><svg><use href="#bow"/></svg></div>
+    <div class="photo a" style="left:190px;top:170px;width:900px;height:740px;--an:zoom;--t:1.2s"><img src="img/throne.jpg" alt="Бой с Мышиным королём в тронном зале"></div>
+    <div style="position:absolute;left:1160px;top:230px;width:580px">
+      <p class="over a" style="--d:.3s">Финальный бой</p>
+      <h2 class="a" style="--d:.4s">Мышиный король</h2>
+      <p class="txt a" style="--d:.55s;margin-top:18px">Три фазы, каждая жарче прошлой</p>
+      <div class="phases" style="flex-direction:column;gap:22px">
+        <div class="ph a" style="--an:card;--d:.8s"><b class="gold">1</b><p>Сабля и армия мышей</p></div>
+        <div class="ph a" style="--an:card;--d:1s"><b class="gold">2</b><p>Огненные шары</p></div>
+        <div class="ph a" style="--an:card;--d:1.2s"><b class="gold">3</b><p>Кольцо огня</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="criteria">
+    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
+    <div class="ico" style="left:1610px;top:150px"><svg><use href="#holly"/></svg></div>
+    <div class="pad">
+      <p class="over a">Критерии хакатона</p>
+      <h2 class="a" style="--d:.1s">Что выполнено</h2>
+      <div class="crit">
+        <div class="a" style="--an:flip;--d:.35s"><h3>Обязательные</h3><ul>
+          <li>Стартовый экран с названием и кнопкой «Играть»</li>
+          <li>Цель и обучение — в комнате Мари</li>
+          <li>Победа, поражение, результат, перезапуск</li>
+          <li>Тема и твист в механике — снег</li>
+          <li>Фоновая музыка и звуки действий</li></ul></div>
+        <div class="a" style="--an:flip;--d:.55s"><h3>Желательные</h3><ul>
+          <li>Растущая сложность: 4 локации, 3 фазы босса</li>
+          <li>Счёт и таблица рекордов</li>
+          <li>Языки: қазақша, русский, English</li>
+          <li>Телефон — сенсорное управление</li>
+          <li>5 пасхалок Караганды и Казахстана</li></ul></div>
+        <div class="a" style="--an:flip;--d:.75s"><h3>Технические</h3><ul>
+          <li>Запуск в браузере, без установки</li>
+          <li>Сборка 84 МБ из 100 допустимых</li>
+          <li>Клавиатура и мышь или тач</li>
+          <li>Источники всех ассетов — в README</li>
+          <li>Публичный Git-репозиторий</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="finale">
+    <div class="layer bokeh" id="bokeh2"></div>
+    <div class="fin">
+      <h1 class="sheen a" style="--an:glow;--t:1.3s;--d:.3s">Спасибо!</h1>
+      <p class="txt a" style="--d:.8s">Щелкунчик, Мари и снежная ночь ждут вас</p>
+      <p class="link a" style="--d:1.1s">Играть: [ссылка на игру]</p>
+    </div>
+  </section>
+
+  <canvas class="layer" id="gl" width="1920" height="1080"></canvas>
+  <div class="fore" style="left:1500px;top:820px;width:420px;height:420px;--b:14px"></div>
+  <div class="fore" style="left:-120px;top:760px;width:300px;height:300px;--b:9px"></div>
+  <div class="fore" style="left:1060px;top:-140px;width:240px;height:240px;--b:8px"></div>
+  <canvas class="layer" id="flakes" width="1920" height="1080" style="z-index:7"></canvas>
+
+  <div class="drape l"></div><div class="drape r"></div>
+  <svg id="valance" viewBox="0 0 1920 170" aria-hidden="true">
+    <defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0610"/><stop offset=".6" stop-color="#8e1628"/><stop offset="1" stop-color="#5a0b17"/></linearGradient></defs>
+    <path id="vp" fill="url(#vg)" stroke="#ebc57c" stroke-width="6"/>
+    <g id="tassels" fill="#ebc57c"></g>
+  </svg>
+  <div id="intro">
+    <h1 class="sheen">Щелкунчик и Мышиный король</h1>
+    <button type="button" id="go">Поднять занавес</button>
+  </div>
+  <div id="ui"><div id="dots"></div><button type="button" id="play">▶ 1 минута</button></div>
+  <div id="bar"></div>
+</div>
+
+<script src="js/stage3d.js"></script>
+<script>
+{
+const st = document.getElementById('stage');
+const fit = () => st.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080));
+addEventListener('resize', fit); fit();
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const bokeh = () => Array.from({ length: 16 }, () => {
+  const s = rnd(60, 220);
+  return `<span style="left:${rnd(0, 1850)}px;top:${rnd(0, 1000)}px;width:${s}px;height:${s}px;animation-delay:${rnd(-12, 0)}s;opacity:${rnd(.2, .7)}"></span>`;
+}).join('');
+document.getElementById('bokeh').innerHTML = bokeh();
+document.getElementById('bokeh2').innerHTML = bokeh();
+
+let vd = 'M0 0H1920V96', tas = '';
+for (let i = 12; i > 0; i--) {
+  const x0 = i * 160, x1 = x0 - 160;
+  vd += `Q${x0 - 80} 196 ${x1} 96`;
+  tas += `<circle cx="${x1}" cy="104" r="9"/><rect x="${x1 - 5}" y="108" width="10" height="34" rx="4"/>`;
+}
+document.getElementById('vp').setAttribute('d', vd + 'Z');
+document.getElementById('tassels').innerHTML = tas;
+
+let gl = null;
+try { gl = Stage3D.mount(document.getElementById("gl")); } catch (e) { console.warn('3D недоступно', e); }
+
+const slides = [...document.querySelectorAll('.slide')];
+const dots = document.getElementById('dots');
+dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Слайд ${i + 1}"></button>`).join('');
+const bar = document.getElementById('bar');
+const play = document.getElementById('play');
+const SLIDE_MS = 8500;
+let cur = -1, shownAt = 0, auto = false;
+
+const go = (i) => {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  if (i === cur) return;
+  const old = slides[cur];
+  if (old) {
+    old.classList.replace('on', 'off');
+    setTimeout(() => old.classList.remove('off'), 1100);
+  }
+  cur = i;
+  slides[i].classList.remove('off');
+  slides[i].classList.add('on');
+  shownAt = performance.now();
+  [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
+  document.body.dataset.s = slides[i].id;
+  gl?.show(slides[i].id);
+};
+
+const start = () => {
+  if (!document.body.classList.contains('closed')) return;
+  document.body.classList.remove('closed');
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  go(0);
+};
+const next = () => document.body.classList.contains('closed') ? start() : go(cur + 1);
+const setAuto = (v) => { auto = v; shownAt = performance.now(); play.textContent = v ? '❚❚ пауза' : '▶ 1 минута'; };
+
+document.getElementById('go').addEventListener('click', (e) => { e.stopPropagation(); start(); });
+dots.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const i = [...dots.children].indexOf(e.target);
+  if (i >= 0) go(i);
+});
+play.addEventListener('click', (e) => { e.stopPropagation(); if (cur < 0) start(); setAuto(!auto); });
+addEventListener('click', next);
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(cur - 1);
+  else if (e.code === 'KeyF') document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (e.code === 'KeyP') { if (cur < 0) start(); setAuto(!auto); }
+});
+
+const flakeImg = document.createElement('canvas');
+flakeImg.width = flakeImg.height = 32;
+{
+  const g = flakeImg.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+}
+const snow = document.getElementById('flakes').getContext('2d');
+const flakes = Array.from({ length: 110 }, () => ({ x: rnd(0, 1920), y: rnd(-1080, 1080), r: rnd(3, 9), v: rnd(35, 100), ph: rnd(0, 6.3) }));
+let last = performance.now();
+const frame = (now) => {
+  const t = now / 1000, dt = Math.min(.05, (now - last) / 1000);
+  last = now;
+  snow.clearRect(0, 0, 1920, 1080);
+  for (const f of flakes) {
+    f.y += f.v * dt;
+    f.x += Math.sin(t * .8 + f.ph) * 18 * dt;
+    if (f.y > 1100) { f.y = -20; f.x = rnd(0, 1920); }
+    snow.globalAlpha = .3 + f.r / 18;
+    snow.drawImage(flakeImg, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+  }
+  if (auto && cur >= 0) {
+    const k = (now - shownAt) / SLIDE_MS;
+    bar.style.width = `${Math.min(1, (cur + Math.min(1, k)) / slides.length) * 100}%`;
+    if (k >= 1) cur < slides.length - 1 ? go(cur + 1) : setAuto(false);
+  } else bar.style.width = '0';
+  requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

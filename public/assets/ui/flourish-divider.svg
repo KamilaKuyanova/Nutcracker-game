@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 24" fill="none" stroke="#5a3a1e" stroke-width="1.6" stroke-linecap="round">
+  <!-- Разделитель: линии к ромбу в центре, по бокам — завитки -->
+  <path d="M6 12 H92 M148 12 H234" />
+  <path d="M92 12 C100 12 104 4 98 3 C94 2 93 7 96 8" />
+  <path d="M92 12 C100 12 104 20 98 21 C94 22 93 17 96 16" />
+  <path d="M148 12 C140 12 136 4 142 3 C146 2 147 7 144 8" />
+  <path d="M148 12 C140 12 136 20 142 21 C146 22 147 17 144 16" />
+  <path d="M120 3 L129 12 L120 21 L111 12 Z" fill="#5a3a1e" stroke="none" />
+  <path d="M120 7 L125 12 L120 17 L115 12 Z" fill="#e9d3a6" stroke="none" />
+  <circle cx="6" cy="12" r="2" fill="#5a3a1e" stroke="none" />
+  <circle cx="234" cy="12" r="2" fill="#5a3a1e" stroke="none" />
+</svg>

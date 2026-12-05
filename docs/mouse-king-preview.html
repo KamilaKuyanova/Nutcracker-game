@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Мышиный король — просмотр</title>
+<style>
+  body { margin: 0; background: #2a0b0e; color: #f3dca0; font: 16px sans-serif; overflow: hidden; }
+  #ui { position: fixed; left: 12px; top: 12px; display: flex; gap: 8px; }
+  button { padding: 6px 12px; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <button data-m="idle">Стоит</button>
+  <button data-m="walk">Идёт</button>
+  <button data-m="attack">Удар саблей</button>
+  <button data-m="cast">Заклинание</button>
+</div>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+  import { MouseKing } from '/src/characters/MouseKing.ts';
+  import { PlaceholderNutcracker } from '/src/characters/PlaceholderNutcracker.ts';
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  document.body.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x2a0b0e);
+  const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 50);
+  camera.position.set(2.6, 1.8, 4.2);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 1.1, 0);
+  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a1c14, 1.5));
+  const sun = new THREE.DirectionalLight(0xffe0b0, 2.4);
+  sun.position.set(3, 5, 4);
+  sun.castShadow = true;
+  scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 40), new THREE.MeshStandardMaterial({ color: 0x6b3a22 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const king = new MouseKing();
+  scene.add(king.root);
+  // Щелкунчик рядом — для сравнения роста.
+  const hero = new PlaceholderNutcracker();
+  hero.root.position.set(-1.4, 0, 0.4);
+  scene.add(hero.root);
+
+  let mode = 'idle', start = 0;
+  document.querySelectorAll('button').forEach((b) => (b.onclick = () => { mode = b.dataset.m; start = performance.now(); }));
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta();
+    const k = (performance.now() - start) / 900;
+    const once = k < 1 ? k : 0;
+    king.animate(dt, mode === 'walk' ? 0.6 : 0, mode === 'attack' ? once || 0 : 0, mode === 'cast' ? once || 0 : 0);
+    hero.animate(dt, 0, true, 0, 0);
+    controls.update();
+    renderer.render(scene, camera);
+  });
+  window.king = king;
+</script>
+</body>
+</html>

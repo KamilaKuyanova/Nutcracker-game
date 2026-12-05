@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отобранные ассеты — Снежная ночь</title>
+<style>
+  body { margin: 0; padding: 24px; background: #0f1f1a; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+  h1 { color: #f3d27a; font-family: Georgia, serif; margin: 0 0 4px; }
+  h2 { color: #f3d27a; font-family: Georgia, serif; border-bottom: 1px solid #2c4a3f; padding-bottom: 4px; margin-top: 32px; }
+  p.note { color: #9fb8ad; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card { background: #17302a; border: 1px solid #2c4a3f; border-radius: 8px; overflow: hidden; }
+  .card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; background: #000; }
+  .card .b { padding: 8px 10px; }
+  .card b { color: #fff; }
+  .role { color: #f3d27a; margin-top: 4px; }
+  .meta { color: #9fb8ad; font-size: 12px; }
+  a { color: #8fd3ff; }
+</style>
+</head>
+<body>
+<h1>Отобранные ассеты (стиль совпадает с концептами)</h1>
+<p class="note">Все Sketchfab, лицензия CC Attribution 4.0 (в README — автор и ссылка). Отбор: мультяшные, гладкие, тёплые цвета, снег шапками.
+Реалистичные, угловатые low-poly, тёмные и не по теме (пингвины, аниме, бренды) — не берём.</p>
+<div id="root"></div>
+<script>
+const PICKS = [
+  ['Готовая карта', [
+    ['f5bb8843a04d49018e8d6e220480d79a', 'ГЛАВНАЯ КАРТА: снежная деревня-остров. Башня = точка обороны, дорожки с заборами = пути мышей (tower defense)'],
+    ['06fed686863447e5851e1a3250e81c5a', 'Домик с горящими окнами в лесу (ориентир, точка сохранения)'],
+  ]],
+  ['Персонажи', [
+    ['4bd567c1a06b43e5972707ea2e910b1d', 'Деревянный щелкунчик-барабанщик (союзник / NPC, есть анимация)'],
+  ]],
+  ['Комната Мари (обучение)', [
+    ['4868695bdc2f4ff9a55ff4c9b58a16d2', 'Гостиная с ёлкой — основа комнаты Мари'],
+    ['04f1c60fded54f45b788a3427d5d9922', 'Запасной вариант комнаты (тот же автор, тот же стиль)'],
+    ['225a476adbd4445db8fd4e290c8c8c20', 'Уголок с креслом и книгами (декор комнаты)'],
+  ]],
+  ['Лес и оборона', [
+    ['b3ff9b8874304c35a54de99a1c55f271', 'Ель под снегом → слот pine (InstancedMesh, ~170 шт.)'],
+    ['8bc90676b9464068a65f324a553d81db', 'Наряженная ёлка → слот christmas-tree'],
+    ['bb1e47ca188841ada4ec156875fa8ead', 'Ледяные башни-турели → механика «строить из снега»'],
+    ['9aa1af6e18b24c99af00e850f9fd2658', 'Кристаллы → слот crystal'],
+    ['28e553f038274167bde725fd1a7632fb', 'Пряничный домик (деревня)'],
+    ['7bcfeb200af14a6da3ca0e20562bd930', 'Маленькая заснеженная хижина'],
+  ]],
+  ['Замок Мышиного короля', [
+    ['30e07a8f30f04badafb1b32fc10cda5c', 'Тронный зал — арена босса'],
+    ['5c98a209e3b54912a87ef1d34f7b4be6', 'Башня с кристаллом (декор замка)'],
+  ]],
+  ['Предметы', [
+    ['ea57b1cc9a1644229d2b1aef1901ca3a', 'Рождественский набор: подарки, пряники, игрушки (берём выборочно, без Санты)'],
+    ['e3389630f0bf4ca7a0bace7f80c069a9', 'Пряничный человечек (бонус / NPC)'],
+    ['dbeae8db89eb433f832d0ef48f12480e', 'Сундук с наградой'],
+    ['e076a1a9fae84c97b8a6cdd5c9162ca2', 'Меч и щит (трофей)'],
+  ]],
+];
+const root = document.getElementById('root');
+(async () => {
+  for (const [title, items] of PICKS) {
+    const h = document.createElement('h2'); h.textContent = title; root.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; root.appendChild(grid);
+    for (const [uid, role] of items) {
+      const card = document.createElement('div'); card.className = 'card'; grid.appendChild(card);
+      try {
+        const d = await fetch('https://api.sketchfab.com/v3/models/' + uid).then((r) => r.json());
+        const imgs = d.thumbnails.images.sort((a, b) => b.width - a.width);
+        const th = (imgs.find((i) => i.width <= 1100) || imgs[0]).url;
+        card.innerHTML = `<a href="${d.viewerUrl}" target="_blank"><img src="${th}"></a>
+          <div class="b"><b>${d.name}</b><div class="meta">${d.user.displayName} · ${d.license?.label ?? '?'} · ${d.faceCount.toLocaleString('ru')} треуг.${d.animationCount ? ' · анимация' : ''}</div>
+          <div class="role">${role}</div></div>`;
+      } catch (e) {
+        card.innerHTML = `<div class="b">${uid}: не загрузилось (${e})</div>`;
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>

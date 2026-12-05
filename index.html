@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0d1f1a" />
+    <title>Щелкунчик и Мышиный король: Снежная ночь</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="loading" class="screen screen--loading">
+        <div class="loading__title">Снежная ночь</div>
+        <div class="loading__bar"><div class="loading__track"><div class="loading__fill" id="loading-fill"></div></div></div>
+        <div class="loading__text" id="loading-text">Загрузка…</div>
+      </div>
+
+      <div id="menu" class="screen screen--menu hidden">
+        <div class="menu__stage">
+          <h1 class="menu__title">Щелкунчик и Мышиный король: Снежная ночь</h1>
+          <div class="menu__snow" aria-hidden="true"></div>
+          <div class="menu__sparkles" aria-hidden="true"></div>
+          <nav class="menu__nav">
+            <button class="ornate is-active" id="btn-play" type="button"><span class="ornate__shine"></span>Начать приключение</button>
+            <button class="ornate" data-sheet="sheet-howto" type="button"><span class="ornate__shine"></span>Как играть</button>
+            <button class="ornate" data-sheet="sheet-settings" type="button"><span class="ornate__shine"></span>Настройки</button>
+            <button class="ornate" data-sheet="sheet-credits" type="button"><span class="ornate__shine"></span>Авторы</button>
+          </nav>
+          <div class="menu__langs">
+            <button type="button" data-lang="kk">ҚАЗ</button>
+            <button type="button" data-lang="ru">РУС</button>
+            <button type="button" data-lang="en">ENG</button>
+          </div>
+        </div>
+
+        <div class="menu__sheet card hidden" id="sheet-howto">
+          <div class="card__title">Как играть</div>
+          <div class="rule"></div>
+          <dl class="keys">
+            <dt>W A S D</dt><dd>идти</dd>
+            <dt>Shift</dt><dd>бежать</dd>
+            <dt>Space</dt><dd>прыжок</dd>
+            <dt>Мышь</dt><dd>камера, колесо — дальше и ближе</dd>
+            <dt>ЛКМ</dt><dd>удар саблей, три подряд — комбо</dd>
+            <dt>ПКМ</dt><dd>морозный взмах вокруг себя (15 снега)</dd>
+            <dt>C</dt><dd>перекат: уйти от удара</dd>
+            <dt>F</dt><dd>копать снег в сугробе</dd>
+            <dt>Q</dt><dd>построить снежную стену</dd>
+            <dt>E</dt><dd>говорить, открывать двери</dd>
+            <dt>Tab</dt><dd>напомнить цель</dd>
+            <dt>Esc</dt><dd>пауза</dd>
+          </dl>
+          <button class="ornate" data-close type="button"><span class="ornate__shine"></span>Понятно</button>
+        </div>
+
+        <div class="menu__sheet card hidden" id="sheet-settings">
+          <div class="card__title">Настройки</div>
+          <div class="rule"></div>
+          <label class="setting">
+            <span>Язык</span>
+            <select id="set-lang">
+              <option value="kk">Қазақша</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="setting">
+            <span>Чувствительность мыши</span>
+            <input type="range" id="set-sensitivity" min="0.4" max="2" step="0.1" />
+          </label>
+          <label class="setting">
+            <span>Качество графики</span>
+            <select id="set-quality">
+              <option value="auto">Авто</option>
+              <option value="high">Высокое</option>
+              <option value="low">Низкое</option>
+            </select>
+          </label>
+          <label class="setting">
+            <span>Сложность</span>
+            <select id="set-difficulty">
+              <option value="easy">Лёгкая</option>
+              <option value="normal">Обычная</option>
+              <option value="hard">Сложная</option>
+            </select>
+          </label>
+          <label class="setting">
+            <span>Музыка</span>
+            <input type="range" id="set-music" min="0" max="1" step="0.05" />
+          </label>
+          <label class="setting">
+            <span>Звуки</span>
+            <input type="range" id="set-sfx" min="0" max="1" step="0.05" />
+          </label>
+          <p class="setting__note" id="set-quality-note">Качество сменится после перезагрузки страницы</p>
+          <button class="ornate" data-close type="button"><span class="ornate__shine"></span>Готово</button>
+        </div>
+
+        <div class="menu__sheet card hidden" id="sheet-credits">
+          <div class="card__title">Авторы</div>
+          <div class="rule"></div>
+          <ul class="credits">
+            <li><b>Комната Мари</b> — Polygonal Mind, CC-BY</li>
+            <li><b>Ключи</b> — MisterM4n, claudia miranda, LEO, CC-BY</li>
+            <li><b>Большая ёлка</b> — Thunder_Owl, CC-BY</li>
+            <li><b>Зимний лес</b> — Cenji, Low Poly Winter Nature Pack</li>
+            <li><b>Дом в лесу</b> — Lowbit Lab</li>
+            <li><b>Крепость</b> — Joshua Eiten, CC-BY</li>
+            <li><b>Коридор замка</b> — jimbogies, CC-BY</li>
+            <li><b>Тронный зал</b> — Uğur Yakışık, CC-BY</li>
+            <li><b>Шрифт</b> Oranienbaum — OFL</li>
+            <li><b>Иконки</b> — Skoll и Lorc, game-icons.net, CC BY 3.0</li>
+            <li><b>Звуки ударов</b> — Kenney, CC0</li>
+          </ul>
+          <button class="ornate" data-close type="button"><span class="ornate__shine"></span>Закрыть</button>
+        </div>
+      </div>
+
+      <div id="intro" class="intro hidden">
+        <div class="intro__bar intro__bar--top"></div>
+        <div class="intro__bar intro__bar--bottom"></div>
+        <div class="intro__scroll">
+          <p class="intro__text" id="intro-text"></p>
+        </div>
+        <div class="intro__dots" id="intro-dots"></div>
+        <button class="intro__skip" id="intro-skip" type="button">Пропустить</button>
+      </div>
+
+      <div id="hud" class="hud hidden">
+        <div class="hud__goal hidden" id="hud-goal">
+          <span class="hud__goal-label">Цель</span>
+          <span class="hud__goal-text" id="hud-goal-text"></span>
+          <span class="hud__goal-hint" id="hud-goal-hint"></span>
+        </div>
+        <div class="talk" id="talk">
+          <div class="talk__name"></div>
+          <p class="talk__text"></p>
+          <i class="talk__more" aria-hidden="true"></i>
+          <div class="talk__face"><img alt="" /></div>
+        </div>
+        <div class="hud__prompt" id="hud-prompt"></div>
+        <div class="hud__left">
+          <div class="letter" id="hud-letter">
+            <div class="letter__body">
+              <div class="letter__title">Наставление</div>
+              <div class="rule"></div>
+              <ul class="letter__list" id="hud-lesson"></ul>
+            </div>
+          </div>
+          <div class="hud__bars">
+            <div class="bar bar--hp" title="Здоровье"><span class="bar__frame"><span class="bar__icon"></span><span class="bar__track"><i id="bar-hp"></i></span></span><b id="bar-hp-text"></b></div>
+            <div class="bar bar--snow" title="Снег"><span class="bar__frame"><span class="bar__icon"></span><span class="bar__track"><i id="bar-snow"></i></span></span><b id="bar-snow-text"></b></div>
+          </div>
+        </div>
+        <div class="boss hidden" id="boss">
+          <div class="boss__name">Мышиный король</div>
+          <div class="bar bar--boss"><span class="bar__frame"><span class="bar__icon"></span><span class="bar__track"><i id="boss-fill"></i></span></span></div>
+        </div>
+        <div class="hud__fps" id="hud-fps"></div>
+        <div class="hud__hurt" id="hud-hurt"></div>
+      </div>
+
+      <div id="pause" class="screen screen--pause hidden">
+        <div class="card">
+          <div class="card__title">Пауза</div>
+          <div class="rule"></div>
+          <div class="card__label">Цель</div>
+          <p class="card__goal" id="pause-goal"></p>
+          <button class="ornate is-active" id="btn-resume" type="button"><span class="ornate__shine"></span>Продолжить</button>
+          <button class="ornate" id="btn-menu" type="button"><span class="ornate__shine"></span>В главное меню</button>
+        </div>
+      </div>
+
+      <div id="defeat" class="screen screen--defeat hidden">
+        <div class="card">
+          <div class="card__title">Щелкунчик повержен</div>
+          <div class="rule"></div>
+          <p class="card__goal">Мыши взяли верх. Но звезду ещё можно вернуть!</p>
+          <button class="ornate is-active" id="btn-retry" type="button"><span class="ornate__shine"></span>Попробовать снова</button>
+        </div>
+      </div>
+
+      <div id="victory" class="screen screen--victory hidden">
+        <div class="card card--wide">
+          <div class="card__title">Звезда вернулась на ёлку</div>
+          <div class="rule"></div>
+          <p class="card__goal">Снег снова идёт, и Рождество продолжается. Мари гордится своим Щелкунчиком!</p>
+          <dl class="result" id="result"></dl>
+          <div class="card__label">Рекорды</div>
+          <ol class="records" id="records"></ol>
+          <button class="ornate is-active" id="btn-ending" type="button"><span class="ornate__shine"></span>Далее</button>
+        </div>
+      </div>
+
+      <div id="ending" class="screen screen--ending hidden">
+        <div class="ending__snow"></div>
+        <div class="ending__sparkles"></div>
+        <div class="ending__body">
+          <img class="ending__flake" src="/assets/ui/snowflake-2.svg" alt="" />
+          <h2 class="ending__title">Конец игры</h2>
+          <img class="ending__rule" src="/assets/ui/flourish-divider.svg" alt="" />
+          <p class="ending__text">Звезда снова сияет на ёлке, а Мышиный король больше не потревожит Рождество.</p>
+          <p class="ending__thanks">Спасибо, что играли!</p>
+          <div class="ending__buttons">
+            <button class="ornate is-active" id="btn-again" type="button"><span class="ornate__shine"></span>Играть снова</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
