@@ -25,11 +25,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Питч рядом с игрой, по адресу /pitch/
-        run: |
-          mkdir -p dist/pitch/img
-          cp docs/pitch/index.html dist/pitch/
-          cp docs/pitch/img/bg-*.jpg docs/pitch/img/qr.svg dist/pitch/img/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

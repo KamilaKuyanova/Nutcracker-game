@@ -9,3 +9,7 @@ Thumbs.db
 !.env.example
 
 _source-assets/
+
+# Презентация хранится только локально
+docs/pitch/
+docs/presentation/*.pdf
