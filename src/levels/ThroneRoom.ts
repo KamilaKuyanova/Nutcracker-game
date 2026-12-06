@@ -14,7 +14,26 @@ const NOTICE = 14;
 const SHOT_TIME = 6;
 const KING_AT = new THREE.Vector3(0, 1.28, -3.75);
 const KING_FACE = new THREE.Vector3(0, 3.4, -3.75);
-const PICKUP = 1.4;
+const PICKUP = 1.6;
+// Звезду должно быть видно издалека, даже в тёмном зале и с камеры за спиной героя
+const STAR_SIZE = 1.5;
+
+function starGlow(): THREE.Sprite {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255, 240, 190, 0.9)');
+  r.addColorStop(0.35, 'rgba(255, 200, 90, 0.35)');
+  r.addColorStop(1, 'rgba(255, 180, 60, 0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }),
+  );
+  sprite.scale.setScalar(STAR_SIZE * 2.6);
+  return sprite;
+}
 
 const MEETING: Line[] = [
   { who: 'king', text: 'Деревянная кукла в моём тронном зале? Мыши, вы только поглядите!' },
@@ -106,9 +125,9 @@ export class ThroneRoom implements Level {
     mesh.position.set(0, 0, 0);
     mesh.rotation.set(-Math.PI / 2, 0, 0);
     const size = new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
-    mesh.scale.setScalar(0.7 / Math.max(size.x, size.y, size.z));
-    this.star = new THREE.Group().add(mesh);
-    this.star.position.copy(at).y += 1.2;
+    mesh.scale.setScalar(STAR_SIZE / Math.max(size.x, size.y, size.z));
+    this.star = new THREE.Group().add(mesh, starGlow());
+    this.star.position.copy(at).y += 1.5;
     this.starLight = new THREE.PointLight(0xffd36a, 30, 10, 1.6);
     this.star.add(this.starLight);
     this.root.add(this.star);
@@ -137,7 +156,7 @@ export class ThroneRoom implements Level {
       const star = this.star;
       if (star) {
         star.scale.setScalar(1);
-        star.position.set(hero.x, hero.y + 2.3 + Math.sin(t * 2) * 0.05, hero.z);
+        star.position.set(hero.x, hero.y + 2.9 + Math.sin(t * 2) * 0.05, hero.z);
         if (this.starLight) this.starLight.intensity = 40;
       }
       if (shot === 0) {

@@ -710,27 +710,59 @@ html, body, #app {
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
     min-width: 0;
-    max-width: 170px;
-    padding: 3px 8px 2px;
-    border-image-width: 24px;
+    max-width: 150px;
+    padding: 2px 7px 1px;
+    border-image-width: 20px;
   }
   .hud__goal-label { font-size: 9px; }
   .hud__goal-label::after { width: 70px; height: 7px; }
-  .hud__goal-text { font-size: 15px; }
+  .hud__goal-text { font-size: 13px; }
   .hud__goal-hint { font-size: 12px; }
 
+  /* На телефоне вместо резной рамки — тонкие субтитры: рамка закрывала треть и без того низкого экрана */
   .talk {
-    top: max(8px, env(safe-area-inset-top));
+    top: max(6px, env(safe-area-inset-top));
     bottom: auto;
-    --w: min(600px, 100vw - 270px);
-    left: calc(190px + (100vw - 260px - var(--w)) / 2);
+    left: 50%;
+    width: min(520px, 100vw - 400px);
+    min-width: 260px;
+    aspect-ratio: auto;
+    container-type: normal;
+    padding: 5px 14px 6px;
+    translate: -50% 0;
+    border: 1px solid rgba(231, 187, 85, 0.45);
+    border-radius: 10px;
+    background: rgba(18, 7, 5, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    filter: none;
   }
-  .talk__face { display: none; }
+  .talk::before,
+  .talk__face,
+  .talk__more { display: none; }
+  .talk__name {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    font: 11px/1.2 var(--font);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .talk__name:empty { display: none; }
+  .talk__text {
+    position: static;
+    display: block;
+    font: 14px/1.3 var(--font);
+    color: var(--cream);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  }
 
   .hud__left { left: max(10px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); gap: 6px; }
   .hud__bars { gap: 2px; }
-  .bar__frame { width: 190px; }
-  .bar b { min-width: 26px; margin-left: 5px; font-size: 13px; }
+  .bar__frame { width: 150px; }
+  .bar b { min-width: 22px; margin-left: 4px; font-size: 12px; }
 
   .hud__prompt { bottom: 38%; padding: 3px 12px; border-image-width: 28px; font-size: 17px; }
 
@@ -762,17 +794,17 @@ html, body, #app {
     right: max(12px, env(safe-area-inset-right));
     bottom: max(10px, env(safe-area-inset-bottom));
     display: block;
-    width: 200px;
-    height: 196px;
+    width: 172px;
+    height: 168px;
   }
   .touch__btn {
     position: absolute;
-    width: 46px;
-    height: 46px;
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(246, 220, 150, 0.55);
-    background: radial-gradient(circle, rgba(20, 8, 6, 0.38), rgba(20, 8, 6, 0.22));
+    border: 1px solid rgba(246, 220, 150, 0.45);
+    background: radial-gradient(circle, rgba(20, 8, 6, 0.3), rgba(20, 8, 6, 0.15));
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
@@ -790,21 +822,21 @@ html, body, #app {
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
   }
   .touch__btn.is-down { transform: scale(0.9); color: #2a1408; background: rgba(246, 220, 150, 0.85); }
-  .touch__btn--attack { right: 0; bottom: 0; width: 70px; height: 70px; border-color: rgba(246, 220, 150, 0.8); }
-  .touch__btn--jump { right: 82px; bottom: 6px; width: 52px; height: 52px; }
-  .touch__btn--dodge { right: 9px; bottom: 82px; width: 52px; height: 52px; }
-  .touch__btn--frost { right: 72px; bottom: 70px; }
-  .touch__btn--dig { right: 146px; bottom: 8px; }
-  .touch__btn--wall { right: 128px; bottom: 66px; }
-  .touch__btn--use { right: 12px; bottom: 146px; grid-column: auto; }
+  .touch__btn--attack { right: 0; bottom: 0; width: 60px; height: 60px; border-color: rgba(246, 220, 150, 0.75); }
+  .touch__btn--jump { right: 70px; bottom: 5px; width: 46px; height: 46px; }
+  .touch__btn--dodge { right: 7px; bottom: 70px; width: 46px; height: 46px; }
+  .touch__btn--frost { right: 62px; bottom: 60px; }
+  .touch__btn--dig { right: 126px; bottom: 7px; }
+  .touch__btn--wall { right: 110px; bottom: 56px; }
+  .touch__btn--use { right: 10px; bottom: 126px; grid-column: auto; }
 
   .touch__pause {
     top: max(8px, env(safe-area-inset-top));
     right: max(8px, env(safe-area-inset-right));
-    width: 40px;
-    height: 40px;
-    font-size: 15px;
-    background: rgba(22, 8, 6, 0.75);
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+    background: rgba(22, 8, 6, 0.5);
   }
   .touch__stick { width: 104px; height: 104px; left: -52px; top: -52px; }
   .touch__stick i { left: 29px; top: 29px; width: 44px; height: 44px; }

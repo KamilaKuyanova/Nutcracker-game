@@ -1,11 +1,28 @@
 import * as THREE from 'three';
 
+// Мягкое пятно румянца: плоский круг с резким краем смотрелся как наклейка
+function softDot(color: string): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, color);
+  r.addColorStop(1, 'rgba(242, 138, 154, 0)');
+  g.globalAlpha = 0.7;
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export class BallerinaMarie {
   readonly root = new THREE.Group();
   private readonly body = new THREE.Group();
   private readonly head = new THREE.Group();
   private readonly armL = new THREE.Group();
   private readonly armR = new THREE.Group();
+  private readonly elbows: THREE.Group[] = [];
   private t = Math.random() * 10;
 
   constructor() {
@@ -16,8 +33,8 @@ export class BallerinaMarie {
       blush: mat(0xf08a96, 0.6),
       hair: mat(0x7a4223, 0.45),
       bodice: mat(0xe07a95, 0.45),
-      tulle: mat(0xf8c6d4, 0.8, { transparent: true, opacity: 0.88, side: THREE.DoubleSide }),
-      tulleLight: mat(0xfde4ec, 0.85, { transparent: true, opacity: 0.8, side: THREE.DoubleSide }),
+      tulle: mat(0xf6bccd, 0.85, { side: THREE.DoubleSide, emissive: 0x3a1420, emissiveIntensity: 0.15 }),
+      tulleLight: mat(0xfde2ea, 0.9, { side: THREE.DoubleSide, emissive: 0x3a1c24, emissiveIntensity: 0.12 }),
       satin: mat(0xf5b3c4, 0.3),
       tights: mat(0xf7d7d0, 0.5),
       gold: mat(0xe8bf62, 0.3, { metalness: 0.85 }),
@@ -26,6 +43,7 @@ export class BallerinaMarie {
       iris: mat(0x4a7ac8, 0.2),
       pupil: mat(0x1a1420, 0.2),
       lips: mat(0xd2566c, 0.45),
+      brow: mat(0x9a5a34, 0.6),
     };
     const add = (parent: THREE.Object3D, g: THREE.BufferGeometry, mt: THREE.Material, x = 0, y = 0, z = 0) => {
       const o = new THREE.Mesh(g, mt);
@@ -59,7 +77,7 @@ export class BallerinaMarie {
       const steps = 96;
       for (let i = 0; i <= steps; i++) {
         const a = (i / steps) * Math.PI * 2;
-        const r = radius * (1 + 0.06 * Math.sin(a * waves));
+        const r = radius * (1 + 0.045 * Math.sin(a * waves) ** 2);
         if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
         else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
       }
@@ -71,34 +89,50 @@ export class BallerinaMarie {
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
         const yy = pos.getY(i);
-        pos.setZ(i, -0.18 * Math.pow(Math.hypot(x, yy) / radius, 2));
+        pos.setZ(i, -0.11 * Math.pow(Math.hypot(x, yy) / radius, 1.6));
       }
       g.computeVertexNormals();
       const o = add(b, g, mt, 0, y, 0);
       o.rotation.x = -Math.PI / 2;
       return o;
     };
-    tutu(0.42, 0.02, m.tulle, 11);
-    tutu(0.37, 0.05, m.tulleLight, 13).rotation.z = 0.2;
-    tutu(0.31, 0.08, m.tulle, 9).rotation.z = 0.5;
-    add(b, lathe([[0, -0.06], [0.14, -0.05], [0.125, 0.1], [0, 0.1]], 24), m.bodice);
+    tutu(0.4, -0.01, m.tulle, 14);
+    tutu(0.38, 0.012, m.tulleLight, 14).rotation.z = 0.11;
+    tutu(0.35, 0.034, m.tulle, 13).rotation.z = 0.23;
+    tutu(0.31, 0.056, m.tulleLight, 12).rotation.z = 0.37;
+    tutu(0.25, 0.076, m.tulle, 10).rotation.z = 0.5;
+    add(b, lathe([[0, -0.06], [0.11, -0.05], [0.1, 0.08], [0, 0.08]], 24), m.bodice).scale.z = 0.85;
 
-    add(b, lathe([[0, 0.08], [0.115, 0.08], [0.1, 0.18], [0.118, 0.3], [0.122, 0.36], [0.095, 0.4], [0, 0.4]], 28), m.bodice);
-    const trim = add(b, new THREE.TorusGeometry(0.115, 0.009, 6, 28), m.gold, 0, 0.09, 0);
+    // Корсаж с талией, сверху открытые плечи; в сечении овал, а не цилиндр
+    add(b, lathe([[0, 0.07], [0.1, 0.07], [0.083, 0.16], [0.094, 0.25], [0.104, 0.31], [0.1, 0.355], [0, 0.355]], 32), m.bodice).scale.z = 0.8;
+    add(b, lathe([[0, 0.35], [0.094, 0.35], [0.08, 0.375], [0.055, 0.395], [0.04, 0.405], [0, 0.405]], 28), m.skin).scale.z = 0.8;
+    const trim = add(b, new THREE.TorusGeometry(0.1, 0.008, 6, 32), m.gold, 0, 0.075, 0);
     trim.rotation.x = Math.PI / 2;
-    for (let i = 0; i < 4; i++) add(b, new THREE.SphereGeometry(0.009, 6, 5), m.gold, 0, 0.14 + i * 0.05, 0.112 + Math.abs(i - 1.5) * 0.004);
-    add(b, new THREE.OctahedronGeometry(0.022), m.gem, 0, 0.36, 0.112);
-    add(b, lathe([[0, 0.38], [0.085, 0.385], [0.052, 0.44], [0.042, 0.5], [0, 0.5]], 18), m.skin);
+    trim.scale.y = 0.8;
+    const neckline = add(b, new THREE.TorusGeometry(0.1, 0.007, 6, 32), m.gold, 0, 0.354, 0);
+    neckline.rotation.x = Math.PI / 2;
+    neckline.scale.y = 0.8;
+    for (let i = 0; i < 3; i++) add(b, new THREE.SphereGeometry(0.0075, 8, 6), m.gold, 0, 0.12 + i * 0.055, 0.071 + i * 0.005);
+    add(b, new THREE.OctahedronGeometry(0.016), m.gem, 0, 0.33, 0.082).scale.set(1, 1.3, 0.6);
+    add(b, lathe([[0, 0.39], [0.046, 0.392], [0.036, 0.43], [0.034, 0.5], [0, 0.5]], 18), m.skin);
 
+    // Руки опущены и мягко согнуты, кисти сходятся перед пачкой, как в балетной позиции bras bas
     for (const [arm, side] of [[this.armL, -1], [this.armR, 1]] as const) {
-      arm.position.set(side * 0.125, 0.35, 0);
-      const sleeve = add(arm, new THREE.SphereGeometry(0.062, 14, 10), m.tulleLight, side * 0.02, -0.01, 0);
-      sleeve.scale.set(1, 0.85, 1);
-      add(arm, lathe([[0, 0], [0.042, -0.02], [0.037, -0.21], [0.03, -0.25], [0.032, -0.36], [0.025, -0.44], [0, -0.46]], 14), m.skin);
-      const hand = add(arm, new THREE.SphereGeometry(0.032, 12, 8), m.skin, 0, -0.475, 0.005);
-      hand.scale.set(0.7, 1.4, 0.45);
-      arm.rotation.z = side * 0.55;
-      arm.rotation.x = -0.15;
+      arm.position.set(side * 0.112, 0.335, 0);
+      const sleeve = add(arm, new THREE.SphereGeometry(0.05, 16, 12), m.tulleLight, side * 0.012, -0.005, 0);
+      sleeve.scale.set(1, 0.8, 0.95);
+      add(arm, lathe([[0, 0.01], [0.032, -0.01], [0.029, -0.12], [0.025, -0.2], [0, -0.21]], 14), m.skin);
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.2;
+      arm.add(elbow);
+      this.elbows.push(elbow);
+      add(elbow, lathe([[0, 0.01], [0.025, 0], [0.024, -0.1], [0.018, -0.19], [0, -0.2]], 14), m.skin);
+      const hand = add(elbow, new THREE.SphereGeometry(0.024, 12, 10), m.skin, 0, -0.215, 0.004);
+      hand.scale.set(0.75, 1.25, 0.5);
+      const bracelet = add(elbow, new THREE.TorusGeometry(0.02, 0.004, 5, 16), m.gold, 0, -0.18, 0);
+      bracelet.rotation.x = Math.PI / 2;
+      arm.rotation.set(-0.2, 0, side * 0.2);
+      elbow.rotation.set(-0.5, 0, -side * 0.42);
       b.add(arm);
     }
 
@@ -106,6 +140,7 @@ export class BallerinaMarie {
     this.head.scale.setScalar(1.26);
     b.add(this.head);
     const h = this.head;
+    const blush = new THREE.MeshBasicMaterial({ map: softDot('#f28a9a'), transparent: true, depthWrite: false });
     add(h, new THREE.SphereGeometry(0.105, 28, 20), m.skin).scale.set(0.96, 1.06, 0.95);
     add(h, new THREE.SphereGeometry(0.075, 20, 14), m.skin, 0, -0.04, 0.028).scale.set(1.05, 0.9, 0.95);
     for (const side of [-1, 1]) {
@@ -117,20 +152,20 @@ export class BallerinaMarie {
       add(eye, new THREE.CircleGeometry(0.011, 16), m.pupil, 0, -0.003, 0.0144);
       add(eye, new THREE.CircleGeometry(0.0072, 12), m.eyeWhite, side * -0.007, 0.006, 0.0147);
       add(eye, new THREE.CircleGeometry(0.0034, 8), m.eyeWhite, side * 0.006, -0.011, 0.0147);
-      const lash = add(eye, new THREE.TorusGeometry(0.03, 0.0046, 5, 16, Math.PI * 0.75), m.pupil, 0, 0.002, 0.008);
-      lash.rotation.z = Math.PI * 0.125;
-      add(eye, new THREE.CapsuleGeometry(0.003, 0.012, 3, 5), m.pupil, side * 0.031, 0.015, 0.005).rotation.z = side * -0.9;
+      const lash = add(eye, new THREE.TorusGeometry(0.03, 0.0055, 5, 18, Math.PI * 0.8), m.pupil, 0, 0.002, 0.008);
+      lash.rotation.z = Math.PI * 0.1;
+      for (const k of [0, 1]) {
+        add(eye, new THREE.CapsuleGeometry(0.0028, 0.011, 3, 5), m.pupil, side * (0.027 + k * 0.007), 0.017 - k * 0.008, 0.005).rotation.z = side * (-0.7 - k * 0.5);
+      }
       h.add(eye);
-      const brow = add(h, new THREE.TorusGeometry(0.022, 0.0025, 4, 10, Math.PI * 0.6), m.hair, side * 0.044, 0.05, 0.094);
-      brow.rotation.set(-0.2, side * 0.3, Math.PI * 0.2);
-      const cheek = add(h, new THREE.CircleGeometry(0.02, 16), m.blush, side * 0.062, -0.042, 0.082);
+      const brow = add(h, new THREE.TorusGeometry(0.022, 0.0018, 4, 12, Math.PI * 0.55), m.brow, side * 0.044, 0.052, 0.094);
+      brow.rotation.set(-0.2, side * 0.3, Math.PI * 0.22);
+      const cheek = add(h, new THREE.CircleGeometry(0.026, 20), blush, side * 0.06, -0.04, 0.083);
       cheek.rotation.y = side * 0.55;
-      (cheek.material as THREE.MeshStandardMaterial).transparent = true;
-      (cheek.material as THREE.MeshStandardMaterial).opacity = 0.6;
     }
-    add(h, new THREE.SphereGeometry(0.007, 8, 6), m.skin, 0, -0.022, 0.102);
-    const smile = add(h, new THREE.TorusGeometry(0.015, 0.004, 5, 12, Math.PI), m.lips, 0, -0.056, 0.093);
-    smile.rotation.z = Math.PI;
+    add(h, new THREE.SphereGeometry(0.0045, 8, 6), m.blush, 0, -0.024, 0.101).scale.set(1, 0.8, 0.7);
+    const smile = add(h, new THREE.TorusGeometry(0.011, 0.0026, 5, 14, Math.PI * 0.85), m.lips, 0, -0.053, 0.093);
+    smile.rotation.z = Math.PI * 1.075;
 
     add(h, new THREE.SphereGeometry(0.118, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), m.hair, 0, 0.01, -0.008).scale.set(1.05, 1.12, 1.06);
     add(h, new THREE.SphereGeometry(0.118, 28, 20), m.hair, 0, -0.005, -0.028).scale.set(1.05, 1.05, 0.95);
@@ -189,7 +224,7 @@ export class BallerinaMarie {
     this.body.rotation.z = Math.sin(this.t * 0.9) * 0.025;
     this.body.scale.y = 1 + Math.sin(this.t * 1.8) * 0.006;
     this.head.rotation.z = Math.sin(this.t * 0.9 + 0.6) * 0.06;
-    this.armL.rotation.z = -0.55 - Math.sin(this.t * 0.9) * 0.05;
-    this.armR.rotation.z = 0.55 - Math.sin(this.t * 0.9) * 0.05;
+    this.armL.rotation.z = -0.2 - Math.sin(this.t * 0.9) * 0.03;
+    this.armR.rotation.z = 0.2 - Math.sin(this.t * 0.9) * 0.03;
   }
 }
