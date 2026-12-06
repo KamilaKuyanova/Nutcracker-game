@@ -2,350 +2,418 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Снежная ночь — питч</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: праздничная афиша, торжественно и коротко — питч на минуту
-   IDEA: рождественская открытка-спектакль: занавес, потом бордовые листы с золотой гравировкой
-   PICTURE: настоящие 3D-модели героев из игры, живые, среди блестящих ёлочных шаров
-   COLOUR and TYPE: бордо, золото, сливочный, ёлочный зелёный и розовый в линейных иконках; Playfair Display + Montserrat
-   LAYOUT: сцена 16:9 вписана в экран; слева заголовок, справа картинка или 3D-герой, рамка с розетками в углах */
-:root{--wine:#6c0c22;--deep:#3d0512;--gold:#ebc57c;--gold2:#fff0c6;--cream:#f8e6c2;--body:#ecd6c4;--green:#1f6f60;--pink:#f2a8a2;--serif:'Playfair Display',Georgia,serif;--sans:Montserrat,Arial,sans-serif}
+:root{
+  --black:#050303;--white:#fbf4e6;--soft:rgba(251,244,230,.8);
+  --gold:#e6c27a;--line:rgba(230,194,122,.55);
+  --script:'Great Vibes',cursive;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Montserrat',Arial,sans-serif;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#000;overflow:hidden}
-body{font-family:var(--sans);color:var(--body);cursor:pointer;user-select:none}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k,.5));overflow:hidden;background:var(--deep);perspective:2400px}
-.layer{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
-#gl{z-index:5}
+html{height:100%;background:var(--black)}
+body{position:relative;min-height:100%;overflow:hidden;background:var(--black);font-family:var(--sans);color:var(--white);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
-.slide{position:absolute;inset:0;z-index:2;background:var(--wine);opacity:0;visibility:hidden;transform:translateX(160px) rotateY(-16deg) translateZ(-300px);transition:opacity .8s,transform 1.1s cubic-bezier(.2,.8,.2,1),visibility 0s 1.1s}
-.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .8s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
-.slide.off{transform:translateX(-160px) rotateY(16deg) translateZ(-300px)}
-.a{opacity:0}
-.on .a,.off .a{animation:var(--an,up) var(--t,.9s) var(--d,0s) cubic-bezier(.2,.8,.2,1) both}
-.frame{position:absolute;inset:0;width:1920px;height:1080px}
-.ico{position:absolute;width:130px;height:130px;animation:bob 5s ease-in-out infinite}
-.ico svg{width:100%;height:100%}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:var(--black);
+  transform:translate(-50%,-50%) scale(var(--k,.5))}
 
-.gold{background:linear-gradient(180deg,#fff4cf 0%,#f0c977 38%,#b98431 62%,#f7dc98 80%,#c8923a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sheen{background:linear-gradient(100deg,#c8923a 15%,#fff4cf 32%,#ebc57c 48%,#b98431 70%,#f7dc98 88%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
-.pad{position:absolute;left:190px;top:170px;width:1540px}
-.over{font:500 24px/1.2 var(--sans);color:var(--gold)}
-h2{font:600 76px/1.05 var(--serif);text-transform:uppercase;color:var(--cream);margin-top:10px;text-wrap:balance}
-.txt{font:300 29px/1.55 var(--sans);color:var(--body)}
-.txt b{font-weight:600;color:var(--cream)}
+/* slides: full-bleed painting, slow camera push, text in the dark part */
+.slide{position:absolute;inset:0;visibility:hidden;z-index:0}
+.slide.on,.slide.out{visibility:visible}
+.slide.on{z-index:2;animation:wipe 1.5s cubic-bezier(.7,0,.25,1) both}
+.slide.out{z-index:1;animation:leave 1.5s cubic-bezier(.7,0,.25,1) both}
+.back .slide.on{animation-name:wipe-back}
+@keyframes wipe{from{clip-path:polygon(-20% 0,-20% 0,-40% 100%,-40% 100%)}to{clip-path:polygon(-20% 0,140% 0,120% 100%,-40% 100%)}}
+@keyframes wipe-back{from{clip-path:polygon(160% 0,160% 0,160% 100%,140% 100%)}to{clip-path:polygon(0% 0,160% 0,160% 100%,-20% 100%)}}
+@keyframes leave{to{transform:scale(1.06);filter:brightness(.3) blur(5px)}}
+.bg{position:absolute;inset:0;background:center/cover no-repeat;transform:scale(1.12);transform-origin:var(--o,50% 50%)}
+.out .bg{transform:scale(1)}
+.on .bg{transform:scale(1);transition:transform 10s cubic-bezier(.2,.6,.3,1)}
+.shade{position:absolute;inset:0;pointer-events:none}
+.abs{position:absolute}
 
-/* обложка */
-#cover{background:radial-gradient(ellipse 60% 70% at 38% 50%,#a3182b 0%,#6b0a1a 45%,#2c030b 100%)}
-.bokeh span{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,196,120,.55),rgba(255,160,90,0) 68%);animation:float 12s ease-in-out infinite alternate}
-.fore{position:absolute;z-index:6;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a6a 0%,#b3142a 35%,#4d0410 80%);filter:blur(var(--b,10px));opacity:.9;pointer-events:none;transition:opacity .8s}
-body:not([data-s=cover]) .fore{opacity:0}
-.ttl{position:absolute;left:1110px;top:300px;width:740px;text-align:center}
-.ttl h1{font:700 96px/1 var(--serif);text-transform:uppercase;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
-.ttl .sub{font:600 46px/1.15 var(--serif);text-transform:uppercase;margin-top:12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
-.ttl .line{width:420px;height:2px;margin:34px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.ttl .tag{font:500 26px/1.4 var(--sans);color:var(--gold2);letter-spacing:.12em;text-transform:uppercase}
+.title{font-family:var(--script);font-weight:400;line-height:.95;color:var(--white);white-space:nowrap;padding:0 .15em .1em 0;
+  text-shadow:0 2px 0 rgba(0,0,0,.35),0 8px 40px rgba(0,0,0,.85),0 0 60px rgba(255,220,160,.15)}
+.g{color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.35),0 8px 40px rgba(0,0,0,.85),0 0 40px rgba(230,170,80,.45)}
+.over{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--gold);text-shadow:0 4px 20px rgba(0,0,0,.9)}
+.caps{font-size:17px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.txt{font-size:27px;line-height:1.55;color:var(--soft);text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.txt b{color:var(--white);font-weight:600}
+.rule{height:1px;background:linear-gradient(90deg,var(--gold),rgba(230,194,122,0));width:100%}
 
-/* ресурсы */
-.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 56px;margin-top:46px}
-.res h3{font:600 36px/1.1 var(--serif);color:var(--gold);text-transform:uppercase;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(235,197,124,.45)}
-.res p{font:400 23px/1.5 var(--sans)}
-.res b{color:var(--cream);font-weight:600}
+/* entrances, all keyed off .on with a per-element delay */
+.write{clip-path:inset(-30% 100% -30% -5%);transition:clip-path 1.8s cubic-bezier(.65,0,.3,1) var(--d,0s)}
+.on .write{clip-path:inset(-30% -10% -30% -5%)}
+.rise{opacity:0;transform:translateY(36px);transition:opacity 1s ease var(--d,0s),transform 1.2s var(--ease) var(--d,0s)}
+.on .rise{opacity:1;transform:none}
+.draw{transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease) var(--d,0s)}
+.on .draw{transform:none}
 
-/* об игре */
-.pedestal{position:absolute;left:190px;top:860px;width:380px;height:90px;border-radius:50%;background:radial-gradient(ellipse,#f6d690 0%,#b98431 45%,rgba(120,60,20,0) 72%);opacity:.75}
-.about{position:absolute;left:720px;top:190px;width:1010px}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
-.fact{border:1.5px solid rgba(235,197,124,.6);border-radius:20px;padding:24px 26px;background:rgba(0,0,0,.12)}
-.fact h3{font:600 30px/1.1 var(--serif);color:var(--gold);margin-bottom:8px}
-.fact p{font:400 22px/1.45 var(--sans)}
+.list{display:flex;flex-direction:column;gap:22px}
+.row{display:grid;grid-template-columns:54px 1fr;gap:22px;align-items:start}
+.row .medal{width:48px;height:48px;font-size:23px;margin-top:2px}
+.row h3{font-size:16px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:4px 0 6px}
+.row p{font-size:21px;line-height:1.45;color:var(--soft);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.row p b{color:var(--white);font-weight:600}
 
-/* геймплей и бой */
-.photo{position:absolute;border-radius:26px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 30px 70px rgba(0,0,0,.45)}
-.photo img{width:100%;height:100%;object-fit:cover;animation:kb 14s ease-out infinite alternate}
-.keys{margin-top:36px;display:grid;gap:20px}
-.k{display:flex;gap:22px;align-items:center}
-.k i{flex:none;width:74px;height:74px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 32px/1 var(--serif);font-style:normal;color:var(--gold)}
-.k h3{font:600 32px/1.1 var(--serif);color:var(--cream)}
-.k p{font:400 22px/1.35 var(--sans)}
-.phases{display:flex;gap:28px;margin-top:40px}
-.ph{flex:1;border-top:2px solid var(--gold);padding-top:18px}
-.ph b{display:block;font:700 64px/1 var(--serif);font-variant-numeric:lining-nums}
-.ph p{font:500 26px/1.3 var(--sans);color:var(--cream);margin-top:8px}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.medal{flex:none;position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-style:italic;font-weight:500;font-size:28px;line-height:1;padding-right:2px;color:var(--gold);
+  background:radial-gradient(circle at 50% 30%,#4a1d10,#160806 70%);
+  box-shadow:inset 0 0 0 5px rgba(5,3,3,.55),inset 0 0 0 6px rgba(230,194,122,.35),0 8px 22px rgba(0,0,0,.65),0 0 26px rgba(230,170,80,.18);
+  text-shadow:0 0 14px rgba(230,170,80,.6)}
+.medal::before{content:'';position:absolute;inset:-3px;border-radius:50%;
+  background:conic-gradient(from -90deg,#fff1c9,var(--gold) 30%,#9a6a28 60%,var(--gold) var(--a),transparent 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px))}
+.medal::after{content:'';position:absolute;top:-7px;left:50%;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg) scale(0);
+  background:#fff1c9;box-shadow:0 0 10px 2px rgba(255,210,130,.8)}
+.on .medal::before{animation:ring 1.3s cubic-bezier(.65,0,.3,1) calc(var(--d,0s) + .15s) both}
+.on .medal::after{animation:spark .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0s) + 1.3s) forwards}
+@keyframes ring{to{--a:360deg}}
+@keyframes spark{to{transform:rotate(45deg) scale(1)}}
+.fact{display:flex;align-items:center;gap:24px}
+.fact p{font-size:24px;line-height:1.4;color:var(--soft);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.fact p b{color:var(--white);font-weight:600}
+.key{display:flex;align-items:center;gap:26px}
+.key i{position:relative;overflow:hidden;width:74px;height:74px;border-radius:18px;flex:none;display:grid;place-items:center;
+  font-style:normal;font-size:30px;font-weight:600;color:#f3d590;text-shadow:0 0 16px rgba(230,170,80,.7);
+  border:1.5px solid transparent;
+  background:radial-gradient(circle at 50% 25%,#4a1d10,#160806 75%) padding-box,linear-gradient(150deg,#fff1c9,#e6c27a 35%,#7d5420 65%,#e6c27a) border-box;
+  box-shadow:inset 0 0 0 5px rgba(5,3,3,.5),inset 0 0 0 6px rgba(230,194,122,.28),0 10px 24px rgba(0,0,0,.6),0 0 26px rgba(230,170,80,.16)}
+.key i::after{content:'';position:absolute;top:-20%;left:-80%;width:45%;height:140%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,rgba(255,236,190,0),rgba(255,236,190,.35),rgba(255,236,190,0))}
+.on .key i::after{animation:glint 1.1s ease-in-out calc(var(--d,0s) + .6s) both}
+@keyframes glint{to{left:140%}}
+.key h4{font-size:27px;font-weight:600;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.key p{font-size:20px;color:var(--soft);text-shadow:0 2px 12px rgba(0,0,0,.9)}
 
-/* критерии */
-.crit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:40px}
-.crit h3{font:600 34px/1.1 var(--serif);text-transform:uppercase;color:var(--gold);margin-bottom:16px}
-.crit li{list-style:none;display:flex;gap:14px;font:400 22px/1.4 var(--sans);margin-top:12px}
-.crit li::before{content:'';flex:none;width:26px;height:26px;margin-top:2px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%236c0c22' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.col{padding:38px 40px 26px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(180deg,rgba(20,8,6,.78),rgba(8,3,3,.86));
+  box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 0 40px rgba(230,170,80,.06)}
+.col h3{font-family:var(--script);font-weight:400;font-size:62px;line-height:1;color:var(--gold);margin-bottom:22px}
+.col li{list-style:none;position:relative;padding-left:32px;margin-bottom:14px;font-size:22px;line-height:1.4;color:var(--soft)}
+.col li::before{content:'';position:absolute;left:3px;top:.48em;width:10px;height:10px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px rgba(230,194,122,.8)}
 
-/* финал */
-#finale{background:radial-gradient(ellipse 55% 70% at 70% 55%,#9c1528 0%,#6b0a1a 50%,#2c030b 100%)}
-.fin{position:absolute;left:200px;top:300px;width:860px}
-.fin h1{font:700 150px/1 var(--serif);text-transform:uppercase}
-.fin .txt{margin:26px 0 40px}
-.link{display:inline-block;padding:20px 38px;border:2px solid var(--gold);border-radius:60px;font:600 30px/1 var(--sans);color:var(--gold2)}
+.qr{width:300px;padding:20px;border:1px solid var(--gold);border-radius:6px;background:rgba(10,4,3,.82);text-align:center;box-shadow:0 0 40px rgba(230,170,80,.3)}
+.qr img{display:block;width:100%;border-radius:4px}
+.qr p{margin-top:14px;font-size:19px;line-height:1.4}
 
-/* занавес только для открытия */
-.drape{position:absolute;top:0;width:990px;height:1080px;z-index:20;transition:transform 2.6s cubic-bezier(.66,0,.24,1);background:repeating-linear-gradient(90deg,#3a0610 0,#76101f 26px,#b72a3f 48px,#8f1729 66px,#470812 96px)}
-.drape::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 25%,rgba(0,0,0,0) 70%,rgba(0,0,0,.55))}
-.drape::before{content:'';position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,#ebc57c 0 6px,#9c6e26 6px 10px);z-index:1}
-.drape.l{left:-30px;transform-origin:0 0;transform:translateX(-240px) scaleX(.12)}
-.drape.r{right:-30px;transform-origin:100% 0;transform:translateX(240px) scaleX(.12)}
-.closed .drape{transform:none}
-#valance{position:absolute;left:0;top:0;width:1920px;height:170px;z-index:21;transform:translateY(-190px);transition:transform 1.4s 1.6s ease-in}
-.closed #valance{transform:none;transition:none}
-#intro{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;transition:opacity .8s}
-#intro h1{font:700 92px/1 var(--serif);text-transform:uppercase;filter:drop-shadow(0 3px 2px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(0,0,0,.7))}
-#intro button{font:600 30px/1 var(--sans);color:#3a0812;padding:24px 50px;border:0;border-radius:60px;background:linear-gradient(160deg,#fff0c0,#c8913b);box-shadow:0 0 40px rgba(255,210,130,.5);cursor:pointer;animation:pulse 2.4s ease-in-out infinite}
-body:not(.closed) #intro{opacity:0;pointer-events:none}
-
-#ui{position:absolute;left:0;bottom:44px;width:1920px;z-index:26;display:flex;justify-content:center;align-items:center;gap:12px;transition:opacity .6s}
-.closed #ui{opacity:0}
+/* chrome over all slides */
+#fx,#globe{position:absolute;inset:0;pointer-events:none}
+#globe{z-index:4}
+#fx{z-index:8}
+#vignette{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#frame{position:absolute;inset:26px;z-index:10;pointer-events:none;border:1px solid rgba(230,194,122,.7);border-radius:4px}
+#frame::before{content:'';position:absolute;inset:8px;border:1px solid rgba(230,194,122,.25);border-radius:2px}
+#sweep{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden}
+#sweep::before{content:'';position:absolute;top:-5%;left:-40%;width:12%;height:110%;transform:skewX(-19.6deg);opacity:0;mix-blend-mode:screen;
+  background:linear-gradient(90deg,rgba(255,200,110,0),rgba(255,200,110,.25) 38%,rgba(255,244,214,.95) 50%,rgba(255,200,110,.25) 62%,rgba(255,200,110,0));
+  filter:drop-shadow(0 0 30px rgba(255,190,90,.9))}
+#sweep.go::before{animation:sweep 1.5s cubic-bezier(.7,0,.25,1)}
+.back #sweep.go::before{animation-name:sweep-back}
+#ui{position:absolute;left:70px;right:70px;bottom:52px;z-index:12;display:flex;align-items:center;justify-content:space-between;transition:opacity 1s .8s}
 #dots{display:flex;gap:12px}
-#dots button,#play{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold);background:transparent;cursor:pointer}
-#dots button.on{background:var(--gold);box-shadow:0 0 12px var(--gold)}
-#play{width:auto;height:30px;padding:0 14px;border-radius:15px;margin-left:14px;font:600 15px/1 var(--sans);color:var(--gold2)}
-#bar{position:absolute;left:0;bottom:0;height:4px;width:0;z-index:26;background:linear-gradient(90deg,#b98431,#fff0c6)}
+#dots button{width:12px;height:12px;border-radius:50%;border:1px solid var(--gold);transition:background .3s,transform .3s}
+#dots button.on{background:var(--gold);transform:scale(1.3)}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:0;z-index:13;background:var(--gold)}
+.closed #ui{opacity:0}
 
-@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-@keyframes flip{from{opacity:0;transform:perspective(900px) rotateX(-70deg);transform-origin:50% 0}to{opacity:1;transform:none}}
-@keyframes zoom{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
-@keyframes glow{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:none}}
-@keyframes card{from{opacity:0;transform:perspective(1200px) rotateY(-35deg) translateX(-80px)}to{opacity:1;transform:none}}
-@keyframes sheen{to{background-position:-260% 0}}
-@keyframes bob{50%{transform:translateY(-14px) rotate(4deg)}}
-@keyframes float{to{transform:translate(50px,-70px) scale(1.25)}}
-@keyframes pulse{50%{opacity:.8;transform:scale(1.05)}}
-@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-2%,-1%)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+#intro{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:visibility 0s 2s}
+#intro::before,#intro::after{content:'';position:absolute;top:0;bottom:0;width:50%;z-index:-1;transition:transform 1.9s cubic-bezier(.7,0,.2,1)}
+#intro::before{left:0;background:radial-gradient(ellipse 120% 70% at 100% 45%,#2a0d0a,#080303 70%);border-right:1px solid transparent}
+#intro::after{right:0;background:radial-gradient(ellipse 120% 70% at 0% 45%,#2a0d0a,#080303 70%);border-left:1px solid transparent}
+#intro .glow{position:absolute;left:50%;top:-10%;width:1400px;height:1200px;margin-left:-700px;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 40% 55% at 50% 45%,rgba(255,214,150,.2),rgba(255,190,110,.06) 50%,transparent 75%);animation:show 3s ease .2s forwards}
+#intro svg.big{position:absolute;left:50%;top:50%;width:980px;height:980px;margin:-490px 0 0 -490px;opacity:0;pointer-events:none;
+  animation:spin 90s linear infinite,ghost 3s ease .4s forwards}
+#intro .credits{font-size:16px;font-weight:500;letter-spacing:.9em;margin-right:-.9em;text-transform:uppercase;color:var(--gold);opacity:0;
+  animation:track 2.4s cubic-bezier(.2,.7,.2,1) .3s forwards}
+#intro .line{width:0;height:1px;margin:30px 0 14px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:line 1.6s cubic-bezier(.65,0,.3,1) .6s forwards}
+#intro .title{font-size:220px;transition:none;animation:pen 2s cubic-bezier(.65,0,.3,1) 1s both}
+@keyframes pen{from{clip-path:inset(-30% 100% -30% -5%)}to{clip-path:inset(-30% -10% -30% -5%)}}
+#intro .sub{font-family:var(--script);font-size:84px;margin-top:-18px;opacity:0;transform:translateY(20px);animation:up 1.4s var(--ease) 2.4s forwards}
+#go{position:relative;margin-top:56px;display:flex;align-items:center;gap:22px;height:66px;padding:0 46px;border-radius:2px;
+  font-size:17px;font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:#f3d590;
+  border:1px solid rgba(230,194,122,.85);background:linear-gradient(110deg,rgba(40,14,8,.7) 40%,rgba(255,226,160,.28) 50%,rgba(40,14,8,.7) 60%) 200% 0/250% 100%;
+  box-shadow:0 0 30px rgba(230,170,80,.18);opacity:0;animation:show 1s 3.2s forwards,shine 3.5s ease-in-out 4s infinite;transition:box-shadow .4s,color .4s}
+#go::before{content:'';position:absolute;inset:5px;border:1px solid rgba(230,194,122,.3);pointer-events:none}
+#go i{width:8px;height:8px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px rgba(255,200,110,.9)}
+#go:hover{color:#fff6dc;box-shadow:0 0 50px rgba(230,170,80,.45)}
+body.opening #intro::before{transform:translateX(-101%);border-color:rgba(230,194,122,.7)}
+body.opening #intro::after{transform:translateX(101%);border-color:rgba(230,194,122,.7)}
+body.opening #intro>*{opacity:0!important;transform:scale(1.06);transition:opacity .6s,transform 1s}
+#burst{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px;border-radius:50%;z-index:21;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff6dc,rgba(255,210,130,.75) 30%,rgba(255,180,90,0) 70%)}
+body.opening #burst{animation:burst 1.8s ease-out forwards}
+body:not(.closed) #intro{visibility:hidden;pointer-events:none}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes show{to{opacity:1}}
+@keyframes ghost{to{opacity:.04}}
+@keyframes track{from{letter-spacing:1.6em;opacity:0}to{letter-spacing:.9em;opacity:1}}
+@keyframes line{to{width:640px}}
+@keyframes up{to{opacity:1;transform:none}}
+@keyframes shine{0%{background-position:200% 0}60%,100%{background-position:-100% 0}}
+@keyframes burst{0%{opacity:0;transform:scale(0)}25%{opacity:1}100%{opacity:0;transform:scale(14)}}
+@keyframes sweep{0%{left:-36%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:124%;opacity:0}}
+@keyframes sweep-back{0%{left:138%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:-16%;opacity:0}}
 </style>
 </head>
 <body class="closed">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <g id="rosette">
-      <circle r="44" fill="none" stroke="#ebc57c" stroke-width="2"/>
-      <circle r="62" fill="none" stroke="#ebc57c" stroke-width="1.5" stroke-dasharray="2 8"/>
-      <g fill="#f2a8a2" stroke="#ebc57c" stroke-width="1.5">
-        <ellipse rx="7" ry="20" cy="-16"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(45)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(90)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(135)"/>
-        <ellipse rx="7" ry="20" cy="-16" transform="rotate(180)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(225)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(270)"/><ellipse rx="7" ry="20" cy="-16" transform="rotate(315)"/>
-      </g>
-      <circle r="6" fill="#ebc57c"/>
-    </g>
-    <g id="frame" fill="none" stroke="#ebc57c">
-      <rect x="28" y="28" width="1864" height="1024" rx="6" stroke-width="2"/>
-      <path d="M150 44H880M1040 44H1770M150 1036H880M1040 1036H1770M44 150V930M1876 150V930" stroke-width="1.2"/>
-      <path d="M960 30l14 14-14 14-14-14zM960 1022l14 14-14 14-14-14z" fill="#ebc57c"/>
-      <path d="M890 44h50M980 44h50M890 1036h50M980 1036h50" stroke-width="3"/>
-      <circle cx="44" cy="540" r="7" fill="#ebc57c"/><circle cx="1876" cy="540" r="7" fill="#ebc57c"/>
-      <use href="#rosette" x="118" y="118"/><use href="#rosette" x="1802" y="118"/><use href="#rosette" x="118" y="962"/><use href="#rosette" x="1802" y="962"/>
-    </g>
-    <symbol id="bow" viewBox="0 0 100 100"><g stroke="#ebc57c" stroke-width="2.5" stroke-linejoin="round"><path d="M50 42C34 20 12 22 14 36s22 14 36 6z" fill="#c8243a"/><path d="M50 42C66 20 88 22 86 36s-22 14-36 6z" fill="#c8243a"/><path d="M46 46 30 86l10-4 6 10 6-44M54 46l16 40-10-4-6 10" fill="#e0475a"/><circle cx="50" cy="43" r="7" fill="#ebc57c"/></g></symbol>
-    <symbol id="holly" viewBox="0 0 100 100"><g stroke="#ebc57c" stroke-width="2.5" stroke-linejoin="round"><path d="M50 52C40 38 22 40 10 30c4 10 0 14 6 20-6 2-8 6-6 10 14-6 28 2 40-8z" fill="#1f6f60"/><path d="M50 52c6-16 22-24 26-40-8 6-12 4-18 8 0-6-4-8-8-8 4 14-6 26 0 40z" fill="#1f6f60"/><circle cx="52" cy="58" r="8" fill="#d62c40"/><circle cx="64" cy="64" r="7" fill="#d62c40"/><circle cx="46" cy="70" r="7" fill="#d62c40"/></g></symbol>
-    <symbol id="cane" viewBox="0 0 100 100"><path d="M36 92V36a18 18 0 0 1 36 0v6" fill="none" stroke="#ebc57c" stroke-width="16" stroke-linecap="round"/><path d="M36 92V36a18 18 0 0 1 36 0v6" fill="none" stroke="#1f6f60" stroke-width="11" stroke-linecap="round"/><path d="M36 92V36a18 18 0 0 1 36 0v6" fill="none" stroke="#f8e6c2" stroke-width="11" stroke-dasharray="7 9"/></symbol>
-    <symbol id="gift" viewBox="0 0 100 100"><g stroke="#ebc57c" stroke-width="2.5" stroke-linejoin="round"><rect x="16" y="40" width="68" height="50" fill="#1f6f60"/><rect x="10" y="30" width="80" height="14" fill="#2d8a78"/><path d="M44 30h12v60H44z" fill="#d62c40"/><path d="M50 30c-10-18-28-14-22-2 4 6 22 2 22 2zM50 30c10-18 28-14 22-2-4 6-22 2-22 2z" fill="#d62c40"/></g></symbol>
-    <symbol id="star" viewBox="0 0 100 100"><path d="M50 6l12 30 32 2-25 20 9 32-28-18-28 18 9-32L6 38l32-2z" fill="#ebc57c" stroke="#fff0c6" stroke-width="2"/></symbol>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".45" stop-color="#e6c27a"/><stop offset=".75" stop-color="#b07a32"/><stop offset="1" stop-color="#f3d590"/></linearGradient>
+    <symbol id="flake" viewBox="-100 -100 200 200"><g fill="url(#gold)">
+      <g id="br"><path d="M-4-6h8v-84l-4-6-4 6z"/><path d="M0-30 24-52l5 5-26 25zM0-30-24-52l-5 5 26 25z"/><path d="M0-58 15-72l4 4-17 16zM0-58-15-72l-4 4 17 16z"/><circle cy="-92" r="7"/></g>
+      <use href="#br" transform="rotate(60)"/><use href="#br" transform="rotate(120)"/><use href="#br" transform="rotate(180)"/><use href="#br" transform="rotate(240)"/><use href="#br" transform="rotate(300)"/>
+      <path d="M0-18 15.6-9V9L0 18-15.6 9V-9z"/></g><circle r="7" fill="#fff6d8"/></symbol>
   </defs>
 </svg>
 
 <div id="stage">
-  <section class="slide" id="cover">
-    <div class="layer bokeh" id="bokeh"></div>
-    <div class="ttl">
-      <h1 class="a sheen" style="--an:glow;--t:1.4s;--d:1.8s">Щелкунчик</h1>
-      <p class="sub gold a" style="--an:glow;--t:1.2s;--d:2.2s">и Мышиный король</p>
-      <div class="line a" style="--d:2.6s"></div>
-      <p class="tag a" style="--d:2.8s">Снежная ночь · 3D-игра в браузере</p>
+  <section class="slide" id="cover" data-globe>
+    <div class="bg" style="background-image:url(img/bg-globe.jpg);--o:50% 58%"></div>
+    <div class="shade" style="background:linear-gradient(180deg,rgba(5,3,3,.75) 0%,rgba(5,3,3,0) 26%),linear-gradient(0deg,rgba(5,3,3,.7) 0%,rgba(5,3,3,0) 18%)"></div>
+    <div class="abs" style="left:0;right:0;top:64px;text-align:center">
+      <p class="caps rise" style="--d:1.6s">Рождественская 3D-игра в браузере</p>
+      <div class="title write" style="display:inline-block;font-size:150px;margin-top:10px;--d:.5s">Щелкунчик <span class="g" style="font-size:96px">и Мышиный король</span></div>
     </div>
   </section>
 
   <section class="slide" id="resources">
-    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
-    <div class="ico" style="left:1600px;top:150px"><svg><use href="#gift"/></svg></div>
-    <div class="pad">
-      <p class="over a">Слайд 2</p>
-      <h2 class="a" style="--d:.1s;width:1300px">Какие ресурсы были использованы?</h2>
-      <div class="res">
-        <div class="a" style="--an:flip;--d:.35s"><h3>Технологии</h3><p><b>Three.js</b> — 3D в браузере, <b>TypeScript</b> и <b>Vite</b> — код и сборка, <b>Web Audio</b> — синтез звуков</p></div>
-        <div class="a" style="--an:flip;--d:.5s"><h3>Свои 3D-модели</h3><p>Щелкунчик, Мари, Мышиный король, мыши-солдаты, баурсаки и домбра — собраны в коде</p></div>
-        <div class="a" style="--an:flip;--d:.65s"><h3>3D-модели CC-BY</h3><p>Sketchfab: <b>Polygonal Mind</b>, <b>Thunder_Owl</b>, <b>Joshua Eiten</b>, <b>jimbogies</b>, <b>Uğur Yakışık</b>; ключи — MisterM4n, claudia miranda, LEO</p></div>
-        <div class="a" style="--an:flip;--d:.8s"><h3>Окружение</h3><p>Зимний лес — <b>Cenji</b>, Low Poly Winter Nature Pack; дом в лесу — <b>Lowbit Lab</b>, PSX Mountains &amp; Alpine</p></div>
-        <div class="a" style="--an:flip;--d:.95s"><h3>Звук и музыка</h3><p>Удары — <b>Kenney</b>, Impact Sounds (CC0); музыка и звуки — [источник музыки]</p></div>
-        <div class="a" style="--an:flip;--d:1.1s"><h3>Интерфейс и ИИ</h3><p>Шрифт <b>Oranienbaum</b> (OFL), иконки <b>game-icons.net</b> (CC BY 3.0), рамки и меню — <b>Nano Banana</b>, код — с <b>Claude Code</b></p></div>
+    <div class="bg" style="background-image:url(img/bg-workshop.jpg);--o:30% 50%"></div>
+    <div class="shade" style="background:linear-gradient(90deg,rgba(5,3,3,0) 45%,rgba(5,3,3,.75) 62%,rgba(5,3,3,.92) 100%)"></div>
+    <div class="abs" style="left:1150px;top:96px;width:680px">
+      <p class="over rise" style="--d:.3s">мастерская Дроссельмейера</p>
+      <div class="title write" style="font-size:104px;margin-top:6px;--d:.5s">Какие ресурсы</div>
+      <div class="title write" style="font-size:86px;margin:2px 0 0 60px;--d:1s"><span class="g">были использованы?</span></div>
+      <div class="rule draw" style="margin:30px 0 28px;--d:1.4s"></div>
+      <div class="list">
+        <div class="row rise" style="--d:1.5s"><span class="n medal">i</span><div><h3>Технологии</h3><p><b>Three.js</b>, <b>TypeScript</b>, <b>Vite</b>, <b>Web Audio</b></p></div></div>
+        <div class="row rise" style="--d:1.65s"><span class="n medal">ii</span><div><h3>Свои модели</h3><p>Щелкунчик, Мари, Мышиный король, мыши, баурсаки, домбра — в коде</p></div></div>
+        <div class="row rise" style="--d:1.8s"><span class="n medal">iii</span><div><h3>Модели CC-BY</h3><p><b>Sketchfab</b>: Polygonal Mind, Thunder_Owl, Joshua Eiten и др.; лес — <b>Cenji</b>, дом — <b>Lowbit Lab</b></p></div></div>
+        <div class="row rise" style="--d:1.95s"><span class="n medal">iv</span><div><h3>Звук</h3><p>Удары — <b>Kenney</b> (CC0), музыка — [источник музыки]</p></div></div>
+        <div class="row rise" style="--d:2.1s"><span class="n medal">v</span><div><h3>Интерфейс и ИИ</h3><p>Шрифт <b>Oranienbaum</b>, иконки <b>game-icons.net</b>, рамки — <b>Nano Banana</b>, код — <b>Claude Code</b></p></div></div>
       </div>
     </div>
   </section>
 
   <section class="slide" id="about">
-    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
-    <div class="pedestal a" style="--d:.2s"></div>
-    <div class="ico" style="left:540px;top:170px;width:110px;height:110px"><svg><use href="#star"/></svg></div>
-    <div class="about">
-      <p class="over a">3D-приключение от третьего лица</p>
-      <h2 class="a" style="--d:.1s">Об игре</h2>
-      <p class="txt a" style="--d:.3s;margin-top:22px">В рождественскую ночь <b>Мышиный король</b> крадёт звезду с ёлки. <b>Щелкунчик</b> идёт за ней из комнаты Мари через зимний лес и коридор замка в тронный зал. Его оружие — <b>снег</b>: из сугробов он строит стены и мосты и замораживает врагов.</p>
-      <div class="facts">
-        <div class="fact a" style="--an:card;--d:.6s"><h3>Цель</h3><p>Победить короля и вернуть звезду</p></div>
-        <div class="fact a" style="--an:card;--d:.8s"><h3>Победа</h3><p>Экран результата: очки, время, найденные секреты</p></div>
-        <div class="fact a" style="--an:card;--d:1s"><h3>Поражение</h3><p>Здоровье на нуле — экран поражения и перезапуск</p></div>
-      </div>
+    <div class="bg" style="background-image:url(img/bg-parlour.jpg);--o:30% 70%"></div>
+    <div class="shade" style="background:linear-gradient(90deg,rgba(5,3,3,0) 50%,rgba(5,3,3,.7) 64%,rgba(5,3,3,.9) 100%)"></div>
+    <div class="abs" style="left:1210px;top:150px;width:620px">
+      <p class="over rise" style="--d:.3s">канун Рождества в доме Штальбаумов</p>
+      <div class="title write" style="font-size:160px;margin-top:4px;--d:.5s">Об игре</div>
+      <div class="rule draw" style="margin:22px 0 28px;--d:1.2s"></div>
+      <p class="txt rise" style="--d:1.3s">Мышиный король крадёт звезду с ёлки. <b>Щелкунчик</b> идёт за ней через заснеженный лес в тронный зал — и сражается <b>снегом</b>.</p>
+      <div class="fact rise" style="margin-top:40px;--d:1.6s"><span class="medal">i</span><p><b>Цель</b> — вернуть звезду</p></div>
+      <div class="fact rise" style="margin-top:20px;--d:1.75s"><span class="medal">ii</span><p><b>Победа</b> — очки, время, секреты</p></div>
+      <div class="fact rise" style="margin-top:20px;--d:1.9s"><span class="medal">iii</span><p><b>Поражение</b> — перезапуск</p></div>
     </div>
   </section>
 
   <section class="slide" id="snow">
-    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
-    <div class="ico" style="left:200px;top:860px;width:110px;height:110px"><svg><use href="#cane"/></svg></div>
-    <div class="pad" style="width:760px">
-      <p class="over a">Тема и твист</p>
-      <h2 class="a" style="--d:.1s">Снег — оружие</h2>
-      <div class="keys">
-        <div class="k a" style="--an:card;--d:.4s"><i>F</i><div><h3>Набрать снег</h3><p>из любого сугроба</p></div></div>
-        <div class="k a" style="--an:card;--d:.55s"><i>Q</i><div><h3>Стена и мост</h3><p>укрыться или пройти над водой</p></div></div>
-        <div class="k a" style="--an:card;--d:.7s"><i>❄</i><div><h3>Морозный взмах</h3><p>сковывает всех врагов вокруг</p></div></div>
-        <div class="k a" style="--an:card;--d:.85s"><i>C</i><div><h3>Перекат</h3><p>уйти из-под удара</p></div></div>
+    <div class="bg" style="background-image:url(img/bg-snow.jpg);--o:75% 60%"></div>
+    <div class="shade" style="background:linear-gradient(90deg,rgba(5,3,3,.9) 0%,rgba(5,3,3,.7) 30%,rgba(5,3,3,0) 50%)"></div>
+    <div class="abs" style="left:120px;top:130px;width:720px">
+      <p class="over rise" style="margin-bottom:34px;--d:.3s">тема и твист хакатона</p>
+      <div class="title write" style="font-size:180px;--d:.5s">Снег</div>
+      <div class="title write" style="font-size:92px;margin:-6px 0 0 70px;--d:1s"><span class="g">— наше оружие</span></div>
+      <div class="rule draw" style="margin:30px 0 40px;width:560px;--d:1.4s"></div>
+      <div style="display:flex;flex-direction:column;gap:28px">
+        <div class="key rise" style="--d:1.5s"><i>F</i><div><h4>Набрать снег</h4><p>из любого сугроба</p></div></div>
+        <div class="key rise" style="--d:1.65s"><i>Q</i><div><h4>Стена и мост</h4><p>укрыться или пройти</p></div></div>
+        <div class="key rise" style="--d:1.8s"><i>❄</i><div><h4>Морозный взмах</h4><p>сковать всех врагов</p></div></div>
       </div>
     </div>
-    <div class="photo a" style="left:1000px;top:190px;width:740px;height:700px;--an:zoom;--t:1.2s;--d:.2s"><img src="img/forest.jpg" alt="Снежная стена в зимнем лесу"></div>
   </section>
 
-  <section class="slide" id="boss">
-    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
-    <div class="ico" style="left:1640px;top:150px;width:110px;height:110px"><svg><use href="#bow"/></svg></div>
-    <div class="photo a" style="left:190px;top:170px;width:900px;height:740px;--an:zoom;--t:1.2s"><img src="img/throne.jpg" alt="Бой с Мышиным королём в тронном зале"></div>
-    <div style="position:absolute;left:1160px;top:230px;width:580px">
-      <p class="over a" style="--d:.3s">Финальный бой</p>
-      <h2 class="a" style="--d:.4s">Мышиный король</h2>
-      <p class="txt a" style="--d:.55s;margin-top:18px">Три фазы, каждая жарче прошлой</p>
-      <div class="phases" style="flex-direction:column;gap:22px">
-        <div class="ph a" style="--an:card;--d:.8s"><b class="gold">1</b><p>Сабля и армия мышей</p></div>
-        <div class="ph a" style="--an:card;--d:1s"><b class="gold">2</b><p>Огненные шары</p></div>
-        <div class="ph a" style="--an:card;--d:1.2s"><b class="gold">3</b><p>Кольцо огня</p></div>
-      </div>
+  <section class="slide" id="battle">
+    <div class="bg" style="background-image:url(img/bg-battle.jpg);--o:30% 70%"></div>
+    <div class="shade" style="background:linear-gradient(90deg,rgba(5,3,3,0) 62%,rgba(5,3,3,.75) 74%,rgba(5,3,3,.94) 100%)"></div>
+    <div class="abs" style="left:1385px;top:140px;width:480px">
+      <p class="over rise" style="margin-bottom:26px;--d:.3s">бьёт полночь</p>
+      <div class="title write" style="font-size:98px;--d:.5s">Финальный</div>
+      <div class="title write" style="font-size:98px;margin-left:150px;--d:.9s"><span class="g">бой</span></div>
+      <div class="rule draw" style="margin:26px 0 30px;--d:1.3s"></div>
+      <p class="txt rise" style="font-size:23px;--d:1.4s">Трон ждёт <b>Мышиного короля</b>. Три фазы — каждая жарче.</p>
+      <div class="fact rise" style="margin-top:34px;--d:1.6s"><span class="medal">i</span><p>Сабля и армия мышей</p></div>
+      <div class="fact rise" style="margin-top:18px;--d:1.75s"><span class="medal">ii</span><p>Огненные шары</p></div>
+      <div class="fact rise" style="margin-top:18px;--d:1.9s"><span class="medal">iii</span><p>Кольцо огня</p></div>
     </div>
   </section>
 
   <section class="slide" id="criteria">
-    <svg class="frame" viewBox="0 0 1920 1080"><use href="#frame"/></svg>
-    <div class="ico" style="left:1610px;top:150px"><svg><use href="#holly"/></svg></div>
-    <div class="pad">
-      <p class="over a">Критерии хакатона</p>
-      <h2 class="a" style="--d:.1s">Что выполнено</h2>
-      <div class="crit">
-        <div class="a" style="--an:flip;--d:.35s"><h3>Обязательные</h3><ul>
-          <li>Стартовый экран с названием и кнопкой «Играть»</li>
-          <li>Цель и обучение — в комнате Мари</li>
-          <li>Победа, поражение, результат, перезапуск</li>
-          <li>Тема и твист в механике — снег</li>
-          <li>Фоновая музыка и звуки действий</li></ul></div>
-        <div class="a" style="--an:flip;--d:.55s"><h3>Желательные</h3><ul>
-          <li>Растущая сложность: 4 локации, 3 фазы босса</li>
-          <li>Счёт и таблица рекордов</li>
-          <li>Языки: қазақша, русский, English</li>
-          <li>Телефон — сенсорное управление</li>
-          <li>5 пасхалок Караганды и Казахстана</li></ul></div>
-        <div class="a" style="--an:flip;--d:.75s"><h3>Технические</h3><ul>
-          <li>Запуск в браузере, без установки</li>
-          <li>Сборка 84 МБ из 100 допустимых</li>
-          <li>Клавиатура и мышь или тач</li>
-          <li>Источники всех ассетов — в README</li>
-          <li>Публичный Git-репозиторий</li></ul></div>
-      </div>
+    <div class="bg" style="background-image:url(img/bg-parlour.jpg);filter:blur(10px) brightness(.38) saturate(1.2)"></div>
+    <div class="abs" style="left:0;right:0;top:96px;text-align:center">
+      <p class="over rise" style="--d:.2s">что мы выполнили</p>
+      <div class="title write" style="display:inline-block;font-size:140px;--d:.4s">Критерии <span class="g">хакатона</span></div>
+    </div>
+    <div class="cols abs" style="left:150px;right:150px;top:390px">
+      <div class="col rise" style="--d:1s"><h3>Обязательные</h3><ul>
+        <li>Старт: название и «Играть»</li><li>Цель и обучение у Мари</li><li>Победа, поражение, перезапуск</li><li>Тема и твист — снег</li><li>Музыка и звуки</li></ul></div>
+      <div class="col rise" style="--d:1.15s"><h3>Желательные</h3><ul>
+        <li>4 локации, 3 фазы босса</li><li>Счёт и рекорды</li><li>Қаз · Рус · Eng</li><li>Управление с телефона</li><li>5 пасхалок Казахстана</li></ul></div>
+      <div class="col rise" style="--d:1.3s"><h3>Технические</h3><ul>
+        <li>Браузер, без установки</li><li>84 МБ из 100</li><li>Клавиатура, мышь, тач</li><li>Источники — в README</li><li>Публичный Git</li></ul></div>
     </div>
   </section>
 
-  <section class="slide" id="finale">
-    <div class="layer bokeh" id="bokeh2"></div>
-    <div class="fin">
-      <h1 class="sheen a" style="--an:glow;--t:1.3s;--d:.3s">Спасибо!</h1>
-      <p class="txt a" style="--d:.8s">Щелкунчик, Мари и снежная ночь ждут вас</p>
-      <p class="link a" style="--d:1.1s">Играть: [ссылка на игру]</p>
+  <section class="slide" id="finale" data-globe>
+    <div class="bg" style="background-image:url(img/bg-globe.jpg);--o:50% 58%"></div>
+    <div class="shade" style="background:linear-gradient(180deg,rgba(5,3,3,.8) 0%,rgba(5,3,3,0) 28%),linear-gradient(90deg,rgba(5,3,3,.65) 0%,rgba(5,3,3,0) 24%)"></div>
+    <div class="abs" style="left:0;right:0;top:50px;text-align:center">
+      <div class="title write" style="display:inline-block;font-size:190px;--d:.4s">Спасибо!</div>
     </div>
+    <div class="qr abs rise" style="left:110px;top:380px;--d:1.4s"><img src="img/qr.svg" alt="QR-код на игру"><p>Наведите камеру —<br>играйте с телефона</p></div>
   </section>
 
-  <canvas class="layer" id="gl" width="1920" height="1080"></canvas>
-  <div class="fore" style="left:1500px;top:820px;width:420px;height:420px;--b:14px"></div>
-  <div class="fore" style="left:-120px;top:760px;width:300px;height:300px;--b:9px"></div>
-  <div class="fore" style="left:1060px;top:-140px;width:240px;height:240px;--b:8px"></div>
-  <canvas class="layer" id="flakes" width="1920" height="1080" style="z-index:7"></canvas>
+  <canvas id="globe" width="1920" height="1080"></canvas>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+  <div id="vignette"></div>
+  <div id="sweep"></div>
+  <div id="frame"></div>
+  <div id="ui"><div id="dots"></div></div>
 
-  <div class="drape l"></div><div class="drape r"></div>
-  <svg id="valance" viewBox="0 0 1920 170" aria-hidden="true">
-    <defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0610"/><stop offset=".6" stop-color="#8e1628"/><stop offset="1" stop-color="#5a0b17"/></linearGradient></defs>
-    <path id="vp" fill="url(#vg)" stroke="#ebc57c" stroke-width="6"/>
-    <g id="tassels" fill="#ebc57c"></g>
-  </svg>
   <div id="intro">
-    <h1 class="sheen">Щелкунчик и Мышиный король</h1>
-    <button type="button" id="go">Поднять занавес</button>
+    <div class="glow"></div>
+    <svg class="big"><use href="#flake"/></svg>
+    <p class="credits">Гофман · Чайковский · 2026</p>
+    <div class="line"></div>
+    <div class="title write" style="display:inline-block">Щелкунчик</div>
+    <p class="sub g">и Мышиный король</p>
+    <button type="button" id="go"><i></i>Открыть сказку<i></i></button>
   </div>
-  <div id="ui"><div id="dots"></div><button type="button" id="play">▶ 1 минута</button></div>
+  <div id="burst"></div>
   <div id="bar"></div>
 </div>
 
-<script src="js/stage3d.js"></script>
 <script>
 {
 const st = document.getElementById('stage');
-const fit = () => st.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080));
+const fit = () => {
+  const w = innerWidth, h = innerHeight;
+  // a very short frame (inline preview) would shrink the deck to a strip, so fit by width there
+  const k = h < w * 0.3 ? w / 1920 : Math.min(w / 1920, h / 1080);
+  document.body.style.height = Math.max(h, 1080 * k) + 'px';
+  st.style.setProperty('--k', k);
+};
 addEventListener('resize', fit); fit();
 const rnd = (a, b) => a + Math.random() * (b - a);
+requestAnimationFrame(() => document.getElementById('intro').classList.add('on'));
 
-const bokeh = () => Array.from({ length: 16 }, () => {
-  const s = rnd(60, 220);
-  return `<span style="left:${rnd(0, 1850)}px;top:${rnd(0, 1000)}px;width:${s}px;height:${s}px;animation-delay:${rnd(-12, 0)}s;opacity:${rnd(.2, .7)}"></span>`;
-}).join('');
-document.getElementById('bokeh').innerHTML = bokeh();
-document.getElementById('bokeh2').innerHTML = bokeh();
+const sprite = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)');
+  r.addColorStop(.4, 'rgba(255,255,255,.5)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  return c;
+})();
 
-let vd = 'M0 0H1920V96', tas = '';
-for (let i = 12; i > 0; i--) {
-  const x0 = i * 160, x1 = x0 - 160;
-  vd += `Q${x0 - 80} 196 ${x1} 96`;
-  tas += `<circle cx="${x1}" cy="104" r="9"/><rect x="${x1 - 5}" y="108" width="10" height="34" rx="4"/>`;
-}
-document.getElementById('vp').setAttribute('d', vd + 'Z');
-document.getElementById('tassels').innerHTML = tas;
+// snow over every slide, plus a few warm dust motes
+const fx = document.getElementById('fx').getContext('2d');
+const snow = Array.from({ length: 110 }, () => ({ x: rnd(0, 1920), y: rnd(0, 1080), r: rnd(1.5, 5), v: rnd(22, 60), ph: rnd(0, 6.3), a: rnd(.35, .85) }));
+const motes = Array.from({ length: 26 }, () => ({ x: rnd(0, 1920), y: rnd(0, 1080), r: rnd(2, 5), v: rnd(6, 16), ph: rnd(0, 6.3) }));
+const drawFx = (t, dt) => {
+  fx.clearRect(0, 0, 1920, 1080);
+  for (const s of snow) {
+    s.y += s.v * dt;
+    s.x += Math.sin(t * .5 + s.ph) * 12 * dt;
+    if (s.y > 1100) { s.y = -20; s.x = rnd(0, 1920); }
+    fx.globalAlpha = s.a;
+    fx.drawImage(sprite, s.x - s.r * 2, s.y - s.r * 2, s.r * 4, s.r * 4);
+  }
+  fx.globalCompositeOperation = 'lighter';
+  for (const m of motes) {
+    m.y -= m.v * dt;
+    if (m.y < -10) { m.y = 1090; m.x = rnd(0, 1920); }
+    fx.globalAlpha = Math.max(0, .25 + Math.sin(t * 1.4 + m.ph) * .2);
+    fx.drawImage(sprite, m.x - m.r * 3, m.y - m.r * 3, m.r * 6, m.r * 6);
+  }
+  fx.globalCompositeOperation = 'source-over';
+  fx.globalAlpha = 1;
+};
 
-let gl = null;
-try { gl = Stage3D.mount(document.getElementById("gl")); } catch (e) { console.warn('3D недоступно', e); }
+// snow that falls inside the painted snow globe; a click on the globe shakes it
+const gl = document.getElementById('globe').getContext('2d');
+const G = { x: 972, y: 554, r: 288, floor: 786 };
+const inGlobe = (x, y) => (x - G.x) ** 2 + (y - G.y) ** 2 < (G.r - 10) ** 2;
+const place = (f, top) => {
+  do { f.x = rnd(G.x - G.r, G.x + G.r); f.y = top ? rnd(G.y - G.r, G.y - 120) : rnd(G.y - G.r, G.floor); } while (!inGlobe(f.x, f.y));
+  f.vx = 0; f.vy = rnd(8, 24);
+};
+const gsnow = Array.from({ length: 150 }, () => { const f = { s: rnd(1.2, 3.4), ph: rnd(0, 6.3) }; place(f, false); return f; });
+let stir = 0, globeAlpha = 0;
+const shake = (k) => {
+  stir = Math.min(1.5, stir + k);
+  for (const f of gsnow) { f.vx += rnd(-200, 200) * k; f.vy += rnd(-300, 30) * k; }
+};
+const drawGlobe = (t, dt, live) => {
+  globeAlpha += ((live ? 1 : 0) - globeAlpha) * Math.min(1, dt * 3);
+  gl.clearRect(0, 0, 1920, 1080);
+  if (globeAlpha < .01) return;
+  stir = Math.max(0, stir - dt * .3);
+  gl.save();
+  gl.beginPath(); gl.arc(G.x, G.y, G.r, 0, Math.PI * 2); gl.clip();
+  for (const f of gsnow) {
+    f.vx += (Math.sin(t * .9 + f.ph) * 14 * (.3 + stir) - f.vx * 1.5) * dt;
+    f.vy += ((9 + f.s * 6) - f.vy) * dt * 1.3;
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+    if (!inGlobe(f.x, f.y)) {
+      const a = Math.atan2(f.y - G.y, f.x - G.x);
+      f.x = G.x + Math.cos(a) * (G.r - 12); f.y = G.y + Math.sin(a) * (G.r - 12);
+      f.vx *= -.4; f.vy *= -.4;
+    }
+    if (f.y > G.floor && f.vy > 0) place(f, true);
+    gl.globalAlpha = .9 * globeAlpha;
+    gl.drawImage(sprite, f.x - f.s * 2, f.y - f.s * 2, f.s * 4, f.s * 4);
+  }
+  gl.restore();
+};
 
 const slides = [...document.querySelectorAll('.slide')];
 const dots = document.getElementById('dots');
 dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Слайд ${i + 1}"></button>`).join('');
 const bar = document.getElementById('bar');
-const play = document.getElementById('play');
+const sweep = document.getElementById('sweep');
 const SLIDE_MS = 8500;
-let cur = -1, shownAt = 0, auto = false;
+let cur = -1, shownAt = 0, auto = false, outTimer = 0;
 
 const go = (i) => {
   i = Math.max(0, Math.min(slides.length - 1, i));
   if (i === cur) return;
-  const old = slides[cur];
-  if (old) {
-    old.classList.replace('on', 'off');
-    setTimeout(() => old.classList.remove('off'), 1100);
-  }
-  cur = i;
-  slides[i].classList.remove('off');
-  slides[i].classList.add('on');
-  shownAt = performance.now();
+  document.body.classList.toggle('back', i < cur);
+  slides.forEach((s, j) => { s.classList.toggle('out', j === cur); s.classList.toggle('on', j === i); });
+  slides[i].style.animation = cur < 0 ? 'none' : '';
+  clearTimeout(outTimer);
+  outTimer = setTimeout(() => slides.forEach((s) => s.classList.remove('out')), 1600);
   [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
-  document.body.dataset.s = slides[i].id;
-  gl?.show(slides[i].id);
+  sweep.classList.remove('go'); void sweep.offsetWidth; sweep.classList.add('go');
+  if ('globe' in slides[i].dataset) shake(1);
+  cur = i;
+  shownAt = performance.now();
 };
 
 const start = () => {
   if (!document.body.classList.contains('closed')) return;
-  document.body.classList.remove('closed');
+  document.body.classList.add('opening');
   document.documentElement.requestFullscreen?.().catch(() => {});
+  document.body.classList.remove('closed');
   go(0);
 };
 const next = () => document.body.classList.contains('closed') ? start() : go(cur + 1);
-const setAuto = (v) => { auto = v; shownAt = performance.now(); play.textContent = v ? '❚❚ пауза' : '▶ 1 минута'; };
+const setAuto = (v) => { auto = v; shownAt = performance.now(); };
 
 document.getElementById('go').addEventListener('click', (e) => { e.stopPropagation(); start(); });
 dots.addEventListener('click', (e) => {
@@ -353,36 +421,33 @@ dots.addEventListener('click', (e) => {
   const i = [...dots.children].indexOf(e.target);
   if (i >= 0) go(i);
 });
-play.addEventListener('click', (e) => { e.stopPropagation(); if (cur < 0) start(); setAuto(!auto); });
-addEventListener('click', next);
+addEventListener('click', (e) => {
+  if (cur >= 0 && 'globe' in slides[cur].dataset) {
+    const r = st.getBoundingClientRect(), k = r.width / 1920;
+    const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
+    if (inGlobe(x, y)) { shake(1); return; }
+  }
+  next();
+});
+let wheelAt = 0;
+addEventListener('wheel', (e) => {
+  if (document.body.classList.contains('closed') || Math.abs(e.deltaY) < 20 || performance.now() - wheelAt < 1200) return;
+  wheelAt = performance.now();
+  go(cur + Math.sign(e.deltaY));
+}, { passive: true });
 addEventListener('keydown', (e) => {
-  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
-  else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(cur - 1);
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) go(cur - 1);
   else if (e.code === 'KeyF') document.documentElement.requestFullscreen?.().catch(() => {});
   else if (e.code === 'KeyP') { if (cur < 0) start(); setAuto(!auto); }
 });
 
-const flakeImg = document.createElement('canvas');
-flakeImg.width = flakeImg.height = 32;
-{
-  const g = flakeImg.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = r; g.fillRect(0, 0, 32, 32);
-}
-const snow = document.getElementById('flakes').getContext('2d');
-const flakes = Array.from({ length: 110 }, () => ({ x: rnd(0, 1920), y: rnd(-1080, 1080), r: rnd(3, 9), v: rnd(35, 100), ph: rnd(0, 6.3) }));
 let last = performance.now();
 const frame = (now) => {
   const t = now / 1000, dt = Math.min(.05, (now - last) / 1000);
   last = now;
-  snow.clearRect(0, 0, 1920, 1080);
-  for (const f of flakes) {
-    f.y += f.v * dt;
-    f.x += Math.sin(t * .8 + f.ph) * 18 * dt;
-    if (f.y > 1100) { f.y = -20; f.x = rnd(0, 1920); }
-    snow.globalAlpha = .3 + f.r / 18;
-    snow.drawImage(flakeImg, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
-  }
+  drawFx(t, dt);
+  drawGlobe(t, dt, cur >= 0 && 'globe' in slides[cur].dataset);
   if (auto && cur >= 0) {
     const k = (now - shownAt) / SLIDE_MS;
     bar.style.width = `${Math.min(1, (cur + Math.min(1, k)) / slides.length) * 100}%`;
