@@ -125,7 +125,16 @@ game.loader.manager.onProgress = (_url, loaded, total) => {
   $('loading-fill').style.width = `${Math.round((loaded / Math.max(total, 1)) * 100)}%`;
 };
 
-$('btn-play').addEventListener('click', () => game.play());
+$('btn-play').addEventListener('click', () => {
+  // На телефоне без полного экрана панели браузера съедают треть и так невысокого экрана
+  if (isTouch()) {
+    document.documentElement
+      .requestFullscreen?.({ navigationUI: 'hide' })
+      .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+      .catch(() => {});
+  }
+  game.play();
+});
 
 for (const btn of document.querySelectorAll<HTMLElement>('[data-sheet]')) {
   btn.addEventListener('click', () => show($(btn.dataset.sheet!), true));

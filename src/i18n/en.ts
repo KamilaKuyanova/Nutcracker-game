@@ -1,5 +1,7 @@
 export const en: Record<string, string> = {
   'Щелкунчик и Мышиный король: Снежная ночь': 'The Nutcracker and the Mouse King: Snowy Night',
+  'Поверните телефон': 'Turn your phone',
+  'Снежная ночь играется в альбомном режиме': 'Snowy Night is played in landscape',
   'Снежная ночь': 'Snowy Night',
   'Загрузка…': 'Loading…',
   'Начать приключение': 'Start the adventure',
